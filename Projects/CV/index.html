@@ -207,15 +207,47 @@
             background: #fff;
         }
 
+        /* Sections that sit below the grid and run the whole page width.
+
+           The left padding is 30px, not 40px, to match the sidebar's own
+           horizontal padding — so Links and Interests start on the same
+           vertical line as Software and Applications above them. The right
+           padding stays at 40px to line up with the main column's edge. */
+        .full-width {
+            background: #fff;
+            padding: 0 40px 40px 30px;
+        }
+
+        .full-width .section {
+            break-inside: avoid;
+        }
+
+        /* Pull the rules out to the page edges while leaving the heading text
+           where it is. Negative margins widen the box so its top and bottom
+           borders reach the same left edge as the grey sidebar panel above,
+           and the matching padding puts the text back on its original line. */
+        .full-width .section-title {
+            margin-left: -30px;
+            margin-right: -40px;
+            padding-left: 30px;
+            padding-right: 40px;
+        }
+
         .work-experience {
             margin-bottom: 40px;
         }
 
+        /* A narrower label column leaves more room for the bullets, which
+           were wrapping every few words in the Projects entries. align-items
+           keeps the company name level with the job title rather than
+           drifting down beside a long list. */
         .job {
             margin-bottom: 25px;
             display: grid;
-            grid-template-columns: 200px 1fr;
+            grid-template-columns: 150px 1fr;
             gap: 20px;
+            align-items: start;
+            break-inside: avoid;
         }
 
         .job-company {
@@ -249,11 +281,15 @@
             font-style: italic;
         }
 
+        /* Back inside the right-hand column, so the label column matches the
+           width used by the job and project entries above it. */
         .education-item {
             margin-bottom: 25px;
             display: grid;
-            grid-template-columns: 300px 1fr;
+            grid-template-columns: 230px 1fr;
             gap: 20px;
+            align-items: start;
+            break-inside: avoid;
         }
 
         .education-institution {
@@ -350,6 +386,132 @@
             font-size: 13px;
             color: #555;
         }
+
+        /* ═══════════════════════════════════════════════════════════════
+           PRINT — A4
+           ───────────────────────────────────────────────────────────────
+           On screen this is a two-column grid with a fixed 350px sidebar.
+           That cannot paginate: once the sidebar's content ends, the grid
+           still reserves its column for the rest of the document, which is
+           what left page three with an empty left third and page four
+           mostly blank. Chrome was also shrinking a 1200px layout to fit
+           A4, which clipped the right-hand text.
+
+           For print the layout becomes a single column. Content then flows
+           down the page and breaks where it should. The sidebar sections
+           print first, then experience, projects and the rest.
+           ═══════════════════════════════════════════════════════════════ */
+        /* No page margin, and no "size: A4".
+           Naming a size makes Chrome hide the Paper size dropdown, because
+           the stylesheet has already decided.
+           The margin is zero on purpose: the dark header is meant to run to
+           the paper's edge, and the text is inset by padding on the content
+           instead. That way the inset is the same whether the print dialog
+           says Margins: None or Default, rather than depending on a setting
+           that is easy to get wrong. */
+        @page {
+            margin: 0;
+        }
+
+        @media print {
+            /* This stylesheet has no global box-sizing, so padding is added
+               on top of any width rather than counted inside it. That is
+               what pushed the text past the right edge of the page. */
+            *, *::before, *::after { box-sizing: border-box; }
+
+            /* Fill whatever the page box is, rather than a fixed 186mm.
+               A hard width left a band of empty paper down the right-hand
+               side whenever the dialog's margin setting did not match the
+               one assumed here, which is what made the content look pushed
+               to one side. */
+            html, body {
+                width: auto;
+                margin: 0;
+                padding: 0;
+                background: #fff;
+            }
+
+            .container {
+                max-width: none;
+                width: 100%;
+                margin: 0;
+                box-shadow: none;
+                overflow: hidden;
+            }
+
+            /* The two-column layout is kept, so the printed CV looks like
+               the one on screen. The sidebar is narrowed from 350px because
+               a printed page is narrower than a browser window. */
+            .main-content {
+                display: grid;
+                grid-template-columns: 62mm 1fr;
+                background: #fff;
+            }
+            .sidebar {
+                background: #ecf0f1;
+                padding: 8mm 7mm;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .right-content { padding: 8mm 10mm 8mm 8mm; }
+            .full-width { padding: 0 10mm 8mm 7mm; }
+
+            /* The negative margins that pull the rules to the page edges on
+               screen would push them outside the printable area here. */
+            .full-width .section-title { margin-left: 0; margin-right: 0;
+                                         padding-left: 0; padding-right: 0; }
+
+            /* Points rather than pixels: a printer has no CSS pixel. */
+            body, .job-description, .list-item, .about-text,
+            .hobby-item, .software-name { font-size: 9.5pt; }
+            .section-title { font-size: 11pt; margin-bottom: 8pt; padding: 5pt 0; }
+            .job-title, .education-degree { font-size: 9.5pt; }
+            .job-company, .education-institution { font-size: 10pt; }
+            .job-date { font-size: 8.5pt; }
+
+            /* Tighten the vertical rhythm - screen spacing wastes a page. */
+            .section { margin-bottom: 12pt; }
+            .job, .education-item { margin-bottom: 10pt; gap: 12pt; }
+            .job { grid-template-columns: 130px 1fr; }
+            .education-item { grid-template-columns: 180px 1fr; }
+
+            /* Keep an entry whole, but let a long section split across pages
+               rather than throwing the whole block onto the next one and
+               leaving half a page empty. */
+            .job, .education-item { break-inside: avoid; }
+            .section { break-inside: auto; }
+            .section-title { break-after: avoid; }
+
+            /* A heading stranded at the foot of a page. */
+            h1, h2 { break-after: avoid; }
+
+            /* The header band was taking roughly a third of page one. Every
+               value below is squeezed for print only - the screen version is
+               untouched. The name stays large because it is the one thing on
+               the page that should be. */
+            .cv-header { padding: 14pt 20pt; break-after: avoid; }
+            .cv-header .initials { font-size: 8pt; letter-spacing: 4px; margin-bottom: 4pt; }
+            .cv-header .name { font-size: 26pt; letter-spacing: 8px; margin-bottom: 6pt; }
+            .degree-line { gap: 12px; margin-bottom: 8pt; }
+            .degree-text { font-size: 8pt; letter-spacing: 3px; }
+            .degree-line .line { width: 50px; }
+            .contact-row { margin-top: 8pt; }
+            .contact-block { font-size: 8pt; }
+            .contact-block .icon { font-size: 9pt; margin-bottom: 2pt; }
+            .divider { height: 26px; }
+
+            /* The portrait had a 30px bottom margin on top of its 150px
+               height, which was costing most of what the header saved. */
+            .profile-photo {
+                width: 95px;
+                height: 95px;
+                margin: 0 auto 8pt;
+                border-width: 3px;
+                box-shadow: none;
+            }
+
+            a { color: #000; text-decoration: none; }
+        }
     </style>
 </head>
 <body>
@@ -382,7 +544,7 @@
         <div class="divider"></div>
 
         <div class="contact-block">
-            <span class="icon">✉️</span>
+            <span class="icon">📧</span>
             <p>naidoonovithan@gmail.com</p>
             <p>randyn619@gmail.com</p>
         </div>
@@ -396,7 +558,7 @@
 
                 <div class="section">
                     <h2 class="section-title">About Me</h2>
-                    <p class="about-text">I am an IT professional whose main interest is test automation. I design test cases from requirements and build them into automated suites, working across UI, integration, end-to-end, regression, security and smoke testing. What I enjoy most is the part people tend to skip: writing the tests that prove a system refuses what it should refuse, not only that it works when everything goes right.</p>
+                    <p class="about-text">I am an IT professional whose main interest is test automation. I design test cases from requirements and build them into automated suites, working across Functional, UI, integration, end-to-end, regression, security and smoke testing. What I enjoy most is the part people tend to skip: writing the tests that prove a system refuses what it should refuse, not only that it works when everything goes right.</p>
                     <p class="about-text">Alongside automation I work comfortably with databases, local server environments and version control, and I am as interested in why a defect reached production as in finding it. While test automation is the direction I am actively building towards, I am open to any IT role where attention to detail and a methodical approach matter.</p>
                 </div>
 
@@ -470,7 +632,7 @@
                     <div class="list-item">• Jira</div>
                     <div class="list-item">• Trello</div>
                     <div class="list-item">• Power BI</div>
-                    <div class="list-item">• Microsoft Suite: Excel | MS365</div>
+                    <div class="list-item">• Microsoft Suite: Excel | Microsoft 365</div>
                 </div>
             </aside>
 
@@ -535,52 +697,16 @@
 
                     <div class="job">
                         <div>
-                            <div class="job-company"><strong>Stats SA | Durban</strong></div>
-                            <div class="job-date">Dec 2015 - Dec 2015</div>
+                            <div class="job-company"><strong>Earlier Roles</strong></div>
+                            <div class="job-date">2010 - 2015</div>
                             <div class="job-date">Durban</div>
                         </div>
                         <div class="job-title-section">
-                            <div class="job-title">Census Field Worker</div>
-                            <div class="job-description">• Conducted household visits to collect census data accurately and confidentially</div>
-                            <div class="job-description">• Ensured data accuracy, completeness, and compliance with confidentiality guidelines</div>
-                            <div class="job-description">• Interviewed residents using structured questionnaires and digital/paper forms</div>
-                        </div>
-                    </div>
-
-                    <div class="job">
-                        <div>
-                            <div class="job-company"><strong>MYOB</strong></div>
-                            <div class="job-date">Jul 2015 - Jul 2015</div>
-                        </div>
-                        <div class="job-title-section">
-                            <div class="job-title">MYOB Customer Service Agent</div>
-                            <div class="job-description">• Technical customer service</div>
-                        </div>
-                    </div>
-
-                    <div class="job">
-                        <div>
-                            <div class="job-company"><strong>Forex Trader</strong></div>
-                            <div class="job-date">Jan 2014 - Dec 2014</div>
-                            <div class="job-date">Durban</div>
-                        </div>
-                        <div class="job-title-section">
-                            <div class="job-title">Forex Trader</div>
-                            <div class="job-description">• Price action Nasdaq100</div>
-                        </div>
-                    </div>
-
-                    <div class="job">
-                        <div>
-                            <div class="job-company"><strong>Velociti | Durban</strong></div>
-                            <div class="job-date">April 2010 - June 2010</div>
-                            <div class="job-date">Durban</div>
-                        </div>
-                        <div class="job-title-section">
-                            <div class="job-title">Sales Agent</div>
-                            <div class="job-description">• Handled inbound customer calls, resolving billing, service, and technical queries efficiently</div>
-                            <div class="job-description">• Accurately updated customer accounts and logged interactions in CRM systems</div>
-                            <div class="job-description">• Provided professional customer support while meeting call quality and performance targets</div>
+                            <div class="job-title">Data, Customer Service and Trading</div>
+                            <div class="job-description">• Census Field Worker, Statistics South Africa — household data collection and verification</div>
+                            <div class="job-description">• Customer Service Agent, MYOB — technical customer support</div>
+                            <div class="job-description">• Forex Trader — price action, Nasdaq 100</div>
+                            <div class="job-description">• Sales Agent, Velociti — inbound billing and technical queries, CRM record keeping</div>
                         </div>
                     </div>
                 </div>
@@ -612,7 +738,7 @@
                         </div>
                         <div class="job-title-section">
                             <div class="job-title">Portfolio Website and Test Management Tool</div>
-                            <div class="job-description">• Designed and built my own portfolio and project website by hand in HTML, CSS, JavaScript and Bootstrap, deployed on Netlify — no templates or page builders</div>
+                            <div class="job-description">• Designed and built my own portfolio and project website by hand in HTML, CSS, JavaScript and Bootstrap, deployed on Netlify, no templates or page builders</div>
                             <div class="job-description">• Built into it a test management tool holding case specifications, test runs, per-run results and a linked defect register</div>
                             <div class="job-description">• Modelled a case's lifecycle status separately from its result in each run, so a case that fails and is later fixed keeps both facts rather than overwriting one</div>
                             <div class="job-description">• Hosted Postgres through Supabase with local storage as an offline mirror, so the tool keeps working if the database is unreachable</div>
@@ -624,7 +750,7 @@
 
                 <div class="section">
                     <h2 class="section-title">Education</h2>
-                    
+
                     <div class="education-item">
                         <div>
                             <div class="education-institution"><strong>Richfield Graduate Institute of Technology</strong></div>
@@ -650,6 +776,17 @@
                         </div>
                     </div>
                 </div>
+            </main>
+        </div>
+
+        <!-- Links and Interests run the full page width, below the grid.
+
+             The sidebar is a fixed 350px column for the whole height of the
+             grid, so anything left inside the right-hand column once the
+             sidebar's content runs out sits beside an empty grey strip.
+             Placing these two below the grid lets them start at the left edge,
+             under the Software and Applications column, and run across. -->
+        <div class="full-width">
 
                <div class="section">
                 <h2 class="section-title">Links</h2>
@@ -677,9 +814,8 @@
                     <!-- display:block overrides .hobby-item's flex, which would
                          otherwise treat the italic book title as a separate flex
                          item and break the sentence into columns. -->
-                    <p class="hobby-item" style="display:block">I collect watches, and I read books with something to say — Sun Tzu's <em>The Art of War</em> is a long-standing favourite. I follow the technology industry closely, particularly hardware and what Nvidia are doing. In my own time I build and upgrade PCs, and I am usually tinkering with a side project of some kind.</p>
+                    <p class="hobby-item" style="display:block">I collect watches, and I read books with something to say, Sun Tzu's <em>The Art of War</em> is a long-standing favourite. I follow the technology industry closely, particularly hardware and what Nvidia are doing. In my own time I build and upgrade PCs, and I am usually tinkering with a side project of some kind.</p>
                 </div>
-            </main>
         </div>
     </div>
 
@@ -704,10 +840,16 @@
         document.addEventListener(evt, e => e.preventDefault());
     });
 
-    // Ctrl/Cmd + C, X, A, S, U and P
+    // Ctrl/Cmd + C, X, A, S and U.
+    //
+    // P is deliberately NOT in this list. Blocking it stopped nobody - the
+    // browser's own menu prints the page anyway - while making it awkward to
+    // export this CV to PDF, which is the one thing it exists for. The same
+    // argument applies to everything here; treat it as a "please don't"
+    // rather than as protection.
     document.addEventListener('keydown', e => {
         const key = e.key.toLowerCase();
-        if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'a', 's', 'u', 'p'].includes(key)) {
+        if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'a', 's', 'u'].includes(key)) {
             e.preventDefault();
         }
     });
