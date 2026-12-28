@@ -670,6 +670,7 @@
     .case-card-actions { position: static; display: flex; gap: 8px; margin-top: 10px; opacity: 1; }
   }
 </style>
+<link rel="stylesheet" href="board.css">
 </head>
 <body>
 
@@ -870,7 +871,10 @@
       <div class="section">
         <div class="section-hd">
           <div><div class="section-title">Test Runs</div><div class="section-sub">Execute and track test runs</div></div>
-          <button class="btn btn-green" onclick="openRunModal()"><i class="fas fa-plus"></i> New Test Run</button>
+          <div class="k-actions">
+            <button class="btn btn-outline" onclick="openAutoImport()"><i class="fas fa-robot"></i> Import Automated Results</button>
+            <button class="btn btn-green" onclick="openRunModal()"><i class="fas fa-plus"></i> New Test Run</button>
+          </div>
         </div>
         <div class="empty" id="runsEmpty" style="display:none">
           <i class="fas fa-play"></i><h3>No test runs yet</h3>
@@ -955,11 +959,26 @@
         <div class="section-hd">
           <div>
             <div class="section-title"><i class="fas fa-columns" style="color:var(--green)"></i> Boards</div>
-            <div class="section-sub">Drag &amp; drop test cases between status columns</div>
+            <div class="section-sub">Click a card to open it, or drag it to another list</div>
           </div>
-          <button class="btn btn-green" onclick="openCaseModal()"><i class="fas fa-plus"></i> New Test Case</button>
+          <div class="k-actions">
+            <button class="btn btn-outline" onclick="openBackgrounds()"><i class="fas fa-image"></i> Background</button>
+            <button class="btn btn-outline" onclick="ruleDraft=null;openAutomation()"><i class="fas fa-bolt"></i> Automation</button>
+            <button class="btn btn-outline" onclick="openManage()"><i class="fas fa-tags"></i> Labels &amp; members</button>
+            <button class="btn btn-outline" onclick="openArchive()"><i class="fas fa-box-archive"></i> Archived</button>
+            <button class="btn btn-green" onclick="openCaseModal()"><i class="fas fa-plus"></i> New Test Case</button>
+          </div>
         </div>
         <div class="k-toolbar">
+          <div class="k-views">
+            <button data-kview="board" onclick="setBoardView('board')">Board</button>
+            <button data-kview="table" onclick="setBoardView('table')">Table</button>
+            <button data-kview="calendar" onclick="setBoardView('calendar')">Calendar</button>
+          </div>
+          <div class="cases-search">
+            <i class="fas fa-search" style="color:var(--text-light);font-size:11px"></i>
+            <input type="text" placeholder="Search cards..." aria-label="Search cards" id="kSearch" oninput="renderBoards()">
+          </div>
           <select class="select-filter" id="kFilterPriority" onchange="renderBoards()">
             <option value="">All priorities</option>
             <option value="critical">Critical</option>
@@ -976,11 +995,27 @@
             <option value="regression">Regression</option>
             <option value="security">Security</option>
           </select>
-          <span class="k-hint">Drag a card, or use the arrows on it to move one column at a time</span>
+          <select class="select-filter" id="kFilterLabel" aria-label="Label" onchange="renderBoards()"></select>
+          <select class="select-filter" id="kFilterMember" aria-label="Member" onchange="renderBoards()"></select>
+          <select class="select-filter" id="kFilterDue" aria-label="Due date" onchange="renderBoards()">
+            <option value="">Any due date</option>
+            <option value="overdue">Overdue</option>
+            <option value="soon">Due within 2 days</option>
+            <option value="later">Due later</option>
+            <option value="done">Done</option>
+            <option value="none">No due date</option>
+          </select>
+          <select class="select-filter" id="kFilterExec" aria-label="Manual or automated" onchange="renderBoards()">
+            <option value="">All tests</option>
+            <option value="manual">Manual</option>
+            <option value="automated">Automated</option>
+          </select>
+          <button class="btn btn-ghost" onclick="clearBoardFilters();renderBoards()">Clear</button>
         </div>
         <div class="kanban-wrap" id="kanbanWrap">
           <div class="kanban" id="kanban"></div>
         </div>
+        <div id="kOther" style="display:none"></div>
       </div>
     </div>
 
@@ -1117,6 +1152,10 @@
       </div>
     </div>
 
+    <div class="fg"><label class="fl" for="cExec">How it is tested</label>
+      <select class="fs" id="cExec"><option value="manual">Manual</option><option value="automated">Automated</option></select>
+    </div>
+
     <div class="fg"><label class="fl">Description</label><input class="fi" id="cDescription" placeholder="Brief description of what this test verifies"></div>
     <div class="fg"><label class="fl">Preconditions</label><input class="fi" id="cPreconditions" placeholder="What must be true before running this test"></div>
     <div class="fg"><label class="fl">Steps</label><textarea class="ft" id="cSteps" placeholder="1. Navigate to login&#10;2. Enter valid credentials&#10;3. Click Login"></textarea></div>
@@ -1152,6 +1191,8 @@
         <option value="all">All cases in the project</option>
         <option value="approved">Approved only</option>
         <option value="failed">Previously failed only</option>
+        <option value="manual">Manual cases only</option>
+        <option value="automated">Automated cases only</option>
         <option value="layer">By layer…</option>
       </select>
     </div>
@@ -1221,12 +1262,28 @@
   </div>
 </div>
 
+<!-- CARD WINDOW: filled by renderCard() in board.js -->
+<div class="overlay" id="cardModal" onclick="closeOut('cardModal',event)">
+  <div class="modal modal-card" id="cardBody" role="dialog" aria-label="Card"></div>
+</div>
+
+<!-- BOARD SETTINGS WINDOW: lists, labels, archive, backgrounds, automation -->
+<div class="overlay" id="boardModal" onclick="closeOut('boardModal',event)">
+  <div class="modal modal-lg" role="dialog" aria-labelledby="boardModalTitle">
+    <div class="modal-hd"><h2 id="boardModalTitle"></h2><button class="modal-x" aria-label="Close" onclick="closeModal('boardModal')">✕</button></div>
+    <div id="boardModalBody"></div>
+  </div>
+</div>
+
 <!-- TOAST -->
 <div class="toast-wrap" id="tw"></div>
 
 <!-- Supabase client — cloud persistence so data follows you across browsers
      and machines instead of living only in this browser. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Board, card window, automation rules and automated results. Only
+     defines functions, so it loads before the script that calls them. -->
+<script src="board.js"></script>
 <script>
 // ── MATRIX RAIN ──
 (function(){
@@ -1379,6 +1436,7 @@ function openProject(id,page='testcases'){
     // A filter left over from elsewhere would make the project look empty.
     ['caseSearch','globalSearch','filterStatus','filterPriority','filterCategory','kFilterPriority','kFilterLayer']
       .forEach(f=>{const el=document.getElementById(f);if(el)el.value='';});
+    clearBoardFilters();
     closeExec();
   }
   activeProject=id;
@@ -1572,6 +1630,7 @@ function goTo(page, navEl, keepProject=false){
   document.getElementById('pageTitle').innerHTML=`<i class="fas ${m.icon}" style="color:var(--green);font-size:13px"></i> ${m.label}`;
   const renders={dashboard:renderDash,projects:renderProjects,testcases:renderCases,testruns:renderRuns,defects:renderDefects,boards:renderBoards,bugsheet:renderBugSheet,trello:renderTrelloPage};
   renders[page]?.();
+  applyBackground();
 }
 
 /* Returns the most recently added run that has any result recorded, or null.
@@ -1817,6 +1876,8 @@ function openCaseModal(id){
     document.getElementById('cDate').value=new Date().toISOString().split('T')[0];
   }
 
+  document.getElementById('cExec').value=(editCase&&store.cases.find(x=>x.id===editCase)?.exec)||'manual';
+
   openModal('caseModal');
 }
 
@@ -1892,6 +1953,7 @@ function normaliseImportedCase(raw){
     tags,
     date:     (raw.date || new Date().toISOString().split('T')[0]),
     ai:       false,
+    exec:     raw.exec === 'automated' ? 'automated' : 'manual',
     boardCol: status
   };
 }
@@ -2039,6 +2101,7 @@ function saveCase(){
     priority:document.getElementById('cPriority').value,
     status:status,
     cat:document.getElementById('cLayer').value,
+    exec:document.getElementById('cExec').value,
     desc:document.getElementById('cDescription').value.trim(),
     pre:document.getElementById('cPreconditions').value.trim(),
     steps:document.getElementById('cSteps').value.trim(),
@@ -2052,14 +2115,19 @@ function saveCase(){
     const i=store.cases.findIndex(c=>c.id===editCase);
     if(i===-1)return;
 
-    store.cases[i]={...store.cases[i],...data,boardCol:status};
+    // The card only changes list when the status was changed. Otherwise
+    // editing a case would pull it out of In Review or a list you added.
+    const old=store.cases[i];
+    store.cases[i]={...old,...data,boardCol:old.status===status?listOf(old):status};
     toast('Test case updated ✓','#16a34a');
   }else{
-    store.cases.push({
+    const made={
       id:store.nextId.case++,
       boardCol:status,
       ...data
-    });
+    };
+    store.cases.push(made);
+    fireRules('created',made);
     toast('Test case saved ✓','#16a34a');
   }
 
@@ -2092,7 +2160,8 @@ function cloneCase(id){
   if(!c)return;
 
   const copy={
-    ...c,
+    ...structuredClone(c),
+    comments:[], log:[], pos:undefined, archived:false, autoName:undefined, ruleRan:undefined, dueDone:false,
     id:store.nextId.case++,
     jsonId:(c.jsonId||'')+'-COPY',
     title:c.title+' (copy)',
@@ -2135,7 +2204,7 @@ function renderRuns(){
     return `
     <tr>
       <td>
-        <strong>${esc(r.name)}</strong>
+        <strong>${esc(r.name)}</strong>${r.kind==='automated'?' <span class="badge b-ready">Automated</span>':''}
         <div style="font-size:11px;color:var(--text-light)">
           ${esc(r.date||'')}${r.build?' · '+esc(r.build):''}
         </div>
@@ -2174,6 +2243,7 @@ function scopedCases(){
   const scope=document.getElementById('rScope')?.value||'all';
   if(scope==='approved') return cases.filter(c=>c.status==='approved');
   if(scope==='failed')   return cases.filter(c=>c.status==='failed');
+  if(scope==='manual'||scope==='automated') return cases.filter(c=>(c.exec||'manual')===scope);
   if(scope==='layer'){
     const l=document.getElementById('rLayer').value;
     return cases.filter(c=>c.cat===l);
@@ -2283,7 +2353,11 @@ function execPassRemaining(){
 
     // Keep the case's own lifecycle in step, as execMark does.
     const c = store.cases.find(x => x.id === id);
-    if(c){ c.status = 'approved'; c.boardCol = 'approved'; }
+    if(c){
+      const from = listOf(c);
+      c.status = 'approved'; c.boardCol = 'approved';
+      resultRecorded(c, 'passed', '', from);
+    }
   });
 
   execIndex = ids.length;          // jump to the summary
@@ -2374,10 +2448,12 @@ function execMark(result){
   // Mirror pass/fail onto the case so the board and dashboard reflect the
   // most recent run at a glance. The run keeps the full history.
   const c=store.cases.find(x=>x.id===caseId);
+  const from=c&&listOf(c);
   if(c&&(result==='passed'||result==='failed')){
     c.status=result==='passed'?'approved':'failed';
     c.boardCol=result==='passed'?'approved':'failed';
   }
+  if(c) resultRecorded(c,result,run.results[caseId].note,from);
 
   saveStore();
   execIndex++;
@@ -2605,125 +2681,6 @@ async function downloadBugSheet(){
   }
 }
 
-// ── BOARDS ──
-// Failed sits after Approved: a case is written, reviewed, approved, then
-// executed — and failing is an outcome of execution, not a draft state.
-const BCOLS=[
-  {id:'draft',name:'Draft',color:'#6b7280'},
-  {id:'ready',name:'Ready',color:'#3b82f6'},
-  {id:'review',name:'In Review',color:'#eab308'},
-  {id:'approved',name:'Approved',color:'#16a34a'},
-  {id:'failed',name:'Failed',color:'#dc2626'},
-];
-
-function renderBoards(){
-  const kb=document.getElementById('kanban');
-  const fp=document.getElementById('kFilterPriority')?.value||'';
-  const fl=document.getElementById('kFilterLayer')?.value||'';
-
-  const visible=store.cases.filter(c=>inProject(c)&&
-    (!fp||c.priority===fp) && (!fl||c.cat===fl));
-
-  kb.innerHTML=BCOLS.map((col,index)=>{
-    const cc=visible.filter(c=>(c.boardCol||'draft')===col.id);
-    const prev=BCOLS[index-1];
-    const next=BCOLS[index+1];
-
-    return `
-      <div class="k-col" data-col="${col.id}"
-           ondragover="onDO(event)" ondragleave="onDL(event)" ondrop="onDP(event,'${col.id}')">
-        <div class="k-col-hd">
-          <div class="k-col-title"><div class="kdot" style="background:${col.color}"></div>${col.name}</div>
-          <span class="k-col-count">${cc.length}</span>
-        </div>
-        <div class="k-col-body">
-          ${cc.length===0
-            ? `<div class="k-empty">Drop a card here</div>`
-            : cc.map(c=>`
-            <div class="k-card" draggable="true" data-id="${c.id}"
-              ondragstart="onDS(event)" ondragend="onDE(event)">
-              <div class="k-card-title">${esc(c.title)}</div>
-              <div class="k-card-foot">
-                ${priBadge(c.priority)}
-                ${c.cat?`<span class="badge b-func">${c.cat}</span>`:''}
-              </div>
-              <div class="k-card-move">
-                <button class="k-move-btn" ${prev?'':'disabled'}
-                  title="${prev?'Move to '+prev.name:'Already in the first column'}"
-                  onclick="moveCard(${c.id},'${prev?prev.id:''}')">&#8592;</button>
-                <button class="k-move-btn" ${next?'':'disabled'}
-                  title="${next?'Move to '+next.name:'Already in the last column'}"
-                  onclick="moveCard(${c.id},'${next?next.id:''}')">&#8594;</button>
-              </div>
-            </div>`).join('')}
-        </div>
-      </div>`;
-  }).join('');
-}
-
-// Shared by both the arrow buttons and drag-and-drop, so the two paths
-// can never drift apart.
-function moveCard(id,col){
-  if(!col)return;
-  const c=store.cases.find(x=>x.id===id);
-  if(!c||c.boardCol===col)return;
-  c.boardCol=col;
-  saveStore();
-  renderBoards();
-  toast(`Moved to ${BCOLS.find(b=>b.id===col)?.name}`,'#16a34a');
-}
-
-function onDS(e){
-  dragId=e.currentTarget.dataset.id;
-  e.currentTarget.classList.add('dragging');
-  edgeScroll.start();
-}
-function onDE(e){
-  e.currentTarget.classList.remove('dragging');
-  edgeScroll.stop();
-}
-function onDO(e){e.preventDefault();e.currentTarget.classList.add('over');}
-function onDL(e){
-  // dragleave also fires when moving onto a child element, which would
-  // flicker the highlight — only clear it when genuinely outside.
-  if(!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('over');
-}
-
-// Scrolls the board sideways while a card is held near either edge, so a
-// column that is off-screen can still be reached — the behaviour Trello
-// and Jira both have, and the thing whose absence forces you to zoom out.
-const edgeScroll={
-  timer:null,
-  x:0,
-  start(){
-    document.addEventListener('dragover',this.track);
-    this.timer=setInterval(()=>{
-      const wrap=document.getElementById('kanbanWrap');
-      if(!wrap)return;
-      const r=wrap.getBoundingClientRect();
-      const zone=90;
-      if(this.x>0&&this.x-r.left<zone)      wrap.scrollLeft-=18;
-      else if(this.x>0&&r.right-this.x<zone) wrap.scrollLeft+=18;
-    },16);
-  },
-  stop(){
-    clearInterval(this.timer);
-    this.timer=null;
-    this.x=0;
-    document.removeEventListener('dragover',this.track);
-    document.querySelectorAll('.k-col.over').forEach(el=>el.classList.remove('over'));
-  },
-  track(e){ edgeScroll.x=e.clientX; }
-};
-function onDP(e,col){
-  e.preventDefault();
-  e.currentTarget.classList.remove('over');
-  edgeScroll.stop();
-  if(!dragId)return;
-  moveCard(parseInt(dragId),col);
-  dragId=null;
-}
-
 /* ── TRASH ────────────────────────────────────────────────────────────
  *
  * Deleting used to be a confirm box that destroyed the case immediately,
@@ -2918,7 +2875,7 @@ function toast(msg,color){
 
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
-    ['projectModal','importModal','caseModal','runModal','defectModal'].forEach(closeModal);
+    ['projectModal','importModal','caseModal','runModal','defectModal','cardModal','boardModal'].forEach(closeModal);
     closeNav();
   }
 });
@@ -2946,7 +2903,10 @@ window.addEventListener('resize', () => {
 
   linkOrphanCases();
   renderDash();
+  applyBackground();
   initTrello();
+  runDueRules();
+  setInterval(runDueRules,600000);
 })();
 </script>
 </body>
