@@ -1315,29 +1315,18 @@
 })();
 
 // ── TRELLO CONFIG ──
-const API_KEY = 'd8efd66d71a7c2c2f4f120cc3077bad0';
-const TOKEN   = 'ATTAaae30e8f996e272823ee4b411dfd8fbf08ea139ba16b8c0f34ec6c2ca7f40410890E719E';
-const BOARD_ID= 'qr3AcASr';
-const BASE    = 'https://api.trello.com/1';
+// The key and token live on Netlify. This address runs
+// netlify/functions/trello-board.mjs, which returns only the board's names.
+const TRELLO_URL='/api/trello-board';
 
 let trelloLists=[], trelloCards=[], trelloConnected=false;
 
-async function trello(path, method='GET', body=null){
-  const sep=path.includes('?')?'&':'?';
-  const url=`${BASE}${path}${sep}key=${API_KEY}&token=${TOKEN}`;
-  const o={method,headers:{'Content-Type':'application/json'}};
-  if(body)o.body=JSON.stringify(body);
-  const r=await fetch(url,o);
-  if(!r.ok)throw new Error(r.status);
-  return r.json();
-}
-
 async function initTrello(){
   try{
-    [trelloLists,trelloCards]=await Promise.all([
-      trello(`/boards/${BOARD_ID}/lists?fields=id,name`),
-      trello(`/boards/${BOARD_ID}/cards?fields=id,name,desc,idList,labels,due,shortUrl`),
-    ]);
+    const r=await fetch(TRELLO_URL);
+    if(!r.ok) throw new Error(r.status);
+    const board=await r.json();
+    trelloLists=board.lists; trelloCards=board.cards;
     trelloConnected=true;
     setBadge(true);
     renderTrelloPage();
@@ -1355,7 +1344,7 @@ function setBadge(ok){
 
 function renderTrelloPage(){
   const el=document.getElementById('trelloContent');
-  if(!trelloConnected){el.innerHTML=`<div class="empty"><i class="fas fa-sync"></i><h3>Not Connected</h3><p>Trello is offline. Check your internet connection.</p><button class="btn btn-green" style="margin-top:14px" onclick="initTrello()">Retry</button></div>`;return;}
+  if(!trelloConnected){el.innerHTML=`<div class="empty"><i class="fas fa-sync"></i><h3>Not Connected</h3><p>Trello could not be reached. Check your internet connection, and that the Trello key and token are set on Netlify.</p><button class="btn btn-green" style="margin-top:14px" onclick="initTrello()">Retry</button></div>`;return;}
   el.innerHTML=`
     <p style="color:var(--text-mid);font-size:13px;margin-bottom:20px">Synced with Trello board. ${trelloCards.length} cards across ${trelloLists.length} lists.</p>
     <div style="display:flex;flex-direction:column;gap:10px">
