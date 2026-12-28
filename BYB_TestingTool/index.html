@@ -1058,11 +1058,11 @@
 <!-- PROJECT MODAL -->
 <div class="overlay" id="projectModal" onclick="closeOut('projectModal',event)">
   <div class="modal modal-sm">
-    <div class="modal-hd"><h2>New Project</h2><button class="modal-x" onclick="closeModal('projectModal')">✕</button></div>
+    <div class="modal-hd"><h2>New Project</h2><button class="modal-x" onclick="leaveModal('projectModal')">✕</button></div>
     <div class="fg"><label class="fl">Project Name *</label><input class="fi" id="pName" placeholder="e.g. E-Commerce App"></div>
     <div class="fg"><label class="fl">Description</label><textarea class="ft" id="pDesc" placeholder="What is this project about?"></textarea></div>
     <div class="mf">
-      <button class="btn btn-outline" onclick="closeModal('projectModal')">Cancel</button>
+      <button class="btn btn-outline" onclick="leaveModal('projectModal')">Cancel</button>
       <button class="btn btn-green" onclick="saveProject()">Create Project</button>
     </div>
   </div>
@@ -1111,7 +1111,7 @@
 <!-- TEST CASE MODAL -->
 <div class="overlay" id="caseModal" onclick="closeOut('caseModal',event)">
   <div class="modal modal-lg">
-    <div class="modal-hd"><h2 id="caseMT">New Test Case</h2><button class="modal-x" onclick="closeModal('caseModal')">✕</button></div>
+    <div class="modal-hd"><h2 id="caseMT">New Test Case</h2><button class="modal-x" onclick="leaveModal('caseModal')">✕</button></div>
 
     <div class="fg"><label class="fl">ID *</label><input class="fi" id="cId" placeholder="e.g. TC-06"></div>
     <div class="fg"><label class="fl">Title *</label><input class="fi" id="cTitle" placeholder="Test case title"></div>
@@ -1163,7 +1163,7 @@
     <div class="fg"><label class="fl">Tags</label><input class="fi" id="cTags" placeholder="low; ready; ui"></div>
 
     <div class="mf">
-      <button class="btn btn-outline" onclick="closeModal('caseModal')">Cancel</button>
+      <button class="btn btn-outline" onclick="leaveModal('caseModal')">Cancel</button>
       <button class="btn btn-green" onclick="saveCase()">Save Test Case</button>
     </div>
   </div>
@@ -1172,7 +1172,7 @@
 <!-- RUN MODAL -->
 <div class="overlay" id="runModal" onclick="closeOut('runModal',event)">
   <div class="modal modal-sm">
-    <div class="modal-hd"><h2>New Test Run</h2><button class="modal-x" onclick="closeModal('runModal')">✕</button></div>
+    <div class="modal-hd"><h2>New Test Run</h2><button class="modal-x" onclick="leaveModal('runModal')">✕</button></div>
     <div class="fg"><label class="fl">Run Name *</label><input class="fi" id="rName" placeholder="e.g. TR-001 — Full suite"></div>
     <div class="fg"><label class="fl">Project</label><select class="fs" id="rProj" onchange="renderRunScope()"></select></div>
 
@@ -1214,7 +1214,7 @@
     </div>
 
     <div class="mf">
-      <button class="btn btn-outline" onclick="closeModal('runModal')">Cancel</button>
+      <button class="btn btn-outline" onclick="leaveModal('runModal')">Cancel</button>
       <button class="btn btn-green" onclick="saveRun()">Create &amp; Start Run</button>
     </div>
   </div>
@@ -1223,7 +1223,7 @@
 <!-- DEFECT MODAL -->
 <div class="overlay" id="defectModal" onclick="closeOut('defectModal',event)">
   <div class="modal modal-sm">
-    <div class="modal-hd"><h2 id="defMT">New Defect</h2><button class="modal-x" onclick="closeModal('defectModal')">✕</button></div>
+    <div class="modal-hd"><h2 id="defMT">New Defect</h2><button class="modal-x" onclick="leaveModal('defectModal')">✕</button></div>
     <div class="fg"><label class="fl">Title *</label><input class="fi" id="dTitle" placeholder="Describe the defect"></div>
     <div class="fr">
       <div class="fg"><label class="fl">Severity</label>
@@ -1256,7 +1256,7 @@
 
     <div class="fg"><label class="fl">Description</label><textarea class="ft" id="dDesc" placeholder="Steps to reproduce..."></textarea></div>
     <div class="mf">
-      <button class="btn btn-outline" onclick="closeModal('defectModal')">Cancel</button>
+      <button class="btn btn-outline" onclick="leaveModal('defectModal')">Cancel</button>
       <button class="btn btn-green" onclick="saveDefect()">Save Defect</button>
     </div>
   </div>
@@ -1513,19 +1513,50 @@ function initCloud(){
   }
 }
 
+// Work is only safe once the cloud has it, so two notes are kept beside the
+// local copy: whether it holds changes the cloud has not received, and which
+// cloud version it was based on. Every tab in this browser shares them.
+const UNSYNCED='btstore2-unsynced', CLOUD_AT='btstore2-cloud-at', BACKUP='btstore2-backup';
+const sameTime=(a,b)=>new Date(a||0).getTime()===new Date(b||0).getTime();
+let cloudConflict=false, pushing=false, retrying=false;
+
+// The copy that is not used is kept, so choosing wrongly can be undone.
+// A failure here must not stop the tool from opening.
+function keepBackup(data){
+  try{ localStorage.setItem(BACKUP, JSON.stringify({at:new Date().toISOString(), data})); }
+  catch(e){ console.warn('Could not keep a backup copy:', e); }
+}
+
 // Pulls the stored document. On a first run the remote row is empty, so the
-// local seed data is pushed up instead.
+// local data is pushed up instead. Local changes the cloud never received are
+// sent up rather than replaced by the older cloud copy.
 async function loadFromCloud(){
   if(!db) return false;
   try{
     const { data, error } = await db
-      .from(CLOUD.table).select('data').eq('id', CLOUD.rowId).maybeSingle();
+      .from(CLOUD.table).select('data,updated_at').eq('id', CLOUD.rowId).maybeSingle();
     if(error) throw error;
 
     if(data && data.data && Array.isArray(data.data.cases)){
-      store = data.data;
-      localStorage.setItem('btstore2', JSON.stringify(store));
+      const local = localStorage.getItem('btstore2');
+      let keepLocal = !!local && !!localStorage.getItem(UNSYNCED);
+      if(keepLocal && !sameTime(data.updated_at, localStorage.getItem(CLOUD_AT))){
+        keepLocal = confirm(
+          'This browser has changes that never reached the cloud, and the cloud copy was also changed somewhere else.\n\n' +
+          'OK: keep the version in this browser.\nCancel: use the cloud version.\n\n' +
+          'A backup of the other version is kept in this browser.');
+        keepBackup(keepLocal ? data.data : JSON.parse(local));
+      }
+      localStorage.setItem(CLOUD_AT, data.updated_at||'');
       cloudReady = true;
+      cloudConflict = false;
+      if(keepLocal){
+        await pushToCloud();
+      }else{
+        store = data.data;
+        localStorage.setItem('btstore2', JSON.stringify(store));
+        localStorage.removeItem(UNSYNCED);
+      }
       return true;
     }
 
@@ -1539,20 +1570,45 @@ async function loadFromCloud(){
   }
 }
 
+async function cloudChangedElsewhere(){
+  const { data, error } = await db
+    .from(CLOUD.table).select('updated_at').eq('id', CLOUD.rowId).maybeSingle();
+  if(error) throw error;
+  return !!data && !sameTime(data.updated_at, localStorage.getItem(CLOUD_AT));
+}
+
 async function pushToCloud(){
-  if(!db || !cloudReady) return;
+  if(!db || !cloudReady || cloudConflict) return;
+  if(pushing){ clearTimeout(saveTimer); saveTimer = setTimeout(pushToCloud, 800); return; }
+  pushing = true;
+  saveTimer = null;
   try{
-    const { error } = await db.from(CLOUD.table).upsert({
+    // Another device may have saved since this page was opened. A second look
+    // rules out another tab here that is only halfway through its own save.
+    if(await cloudChangedElsewhere()){
+      await new Promise(done=>setTimeout(done,1500));
+      if(await cloudChangedElsewhere()){
+        cloudConflict = true;
+        setCloudBadge('conflict');
+        toast('The tool was changed on another device. Reload this page to choose which version to keep.','#dc2626');
+        return;
+      }
+    }
+    const sent = JSON.stringify(store);
+    const { data, error } = await db.from(CLOUD.table).upsert({
       id: CLOUD.rowId,
       data: store,
       updated_at: new Date().toISOString()
-    });
+    }).select('updated_at').single();
     if(error) throw error;
-    saveTimer = null;
+    localStorage.setItem(CLOUD_AT, data.updated_at||'');
+    if(localStorage.getItem('btstore2')===sent) localStorage.removeItem(UNSYNCED);
     setCloudBadge('saved');
   }catch(e){
     console.warn('Could not save to cloud:', e);
     setCloudBadge('error');
+  }finally{
+    pushing = false;
   }
 }
 
@@ -1562,11 +1618,45 @@ async function pushToCloud(){
 function saveStore(){
   updateProjectCounts();
   localStorage.setItem('btstore2', JSON.stringify(store));
-  if(!db || !cloudReady) return;
+  localStorage.setItem(UNSYNCED, '1');
+  if(!db || !cloudReady || cloudConflict) return;
   setCloudBadge('saving');
   clearTimeout(saveTimer);
   saveTimer = setTimeout(pushToCloud, 800);
 }
+
+function refreshAll(){
+  updateProjectCounts();
+  renderDash();renderProjects();renderCases();renderRuns();renderDefects();renderBoards();renderBugSheet();
+  if(execRunId!==null) renderExec();
+}
+
+// Tries again by itself once the connection is back.
+async function retryCloud(){
+  if(!db || cloudConflict || saveTimer || pushing || retrying) return;
+  retrying = true;
+  try{
+    if(!cloudReady){
+      const before = JSON.stringify(store);
+      await loadFromCloud();
+      if(!cloudReady) return;
+      setCloudBadge(localStorage.getItem(UNSYNCED) ? 'error' : 'saved');
+      if(JSON.stringify(store)!==before) refreshAll();
+    }else if(localStorage.getItem(UNSYNCED)) await pushToCloud();
+  }finally{ retrying = false; }
+}
+setInterval(retryCloud, 15000);
+window.addEventListener('online', retryCloud);
+
+// Another tab in this browser saved: take its version, so the next save from
+// this tab adds to that work instead of overwriting it.
+window.addEventListener('storage', e => {
+  if(e.key!=='btstore2' || !e.newValue) return;
+  store = JSON.parse(e.newValue);
+  const note = document.getElementById('execNote').value;
+  refreshAll();
+  if(execRunId!==null) document.getElementById('execNote').value = note;
+});
 
 function setCloudBadge(state){
   const el = document.getElementById('cloudBadge');
@@ -1575,6 +1665,7 @@ function setCloudBadge(state){
     saving: ['var(--yellow)',     'Saving…'],
     saved:  ['var(--green)',      'Cloud Synced'],
     error:  ['var(--red)',        'Offline — saved locally'],
+    conflict:['var(--red)',       'Changed elsewhere — reload'],
     local:  ['var(--text-light)', 'Local only']
   };
   const [colour, label] = map[state] || map.local;
@@ -1583,7 +1674,7 @@ function setCloudBadge(state){
 
 // Warn before closing if a debounced save is still pending.
 window.addEventListener('beforeunload', e => {
-  if(saveTimer){ e.preventDefault(); e.returnValue = ''; }
+  if(saveTimer || pushing || (db && localStorage.getItem(UNSYNCED))){ e.preventDefault(); e.returnValue = ''; }
 });
 
 // ── NAVIGATION ──
@@ -1911,7 +2002,7 @@ function normaliseImportedCase(raw){
   }
   steps = (steps||'').toString();
 
-  const allowedPriority = ['high','medium','low'];
+  const allowedPriority = ['critical','high','medium','low'];
   const allowedStatus   = ['draft','ready','approved'];
 
   const priority = allowedPriority.includes((raw.priority||'').toLowerCase())
@@ -2089,6 +2180,11 @@ function saveCase(){
   const project=parseInt(document.getElementById('cProj').value)||null;
   if(!project){
     toast('Choose which project this case belongs to','#dc2626');
+    return;
+  }
+
+  if(store.cases.some(c=>c.id!==editCase&&c.project===project&&(c.jsonId||'').toLowerCase()===jsonId.toLowerCase())){
+    toast('That test case ID is already used in this project','#dc2626');
     return;
   }
 
@@ -2429,7 +2525,7 @@ function renderExec(){
     ${c.desc?`<div class="exec-sec"><div class="exec-sec-t">Description</div><p>${esc(c.desc)}</p></div>`:''}
     ${c.pre?`<div class="exec-sec"><div class="exec-sec-t">Preconditions</div><p>${esc(c.pre)}</p></div>`:''}
     ${steps.length?`<div class="exec-sec"><div class="exec-sec-t">Steps</div>
-      <ol>${steps.map(s=>`<li>${esc(s.replace(/^\\d+[\\.\\)]\\s*/,''))}</li>`).join('')}</ol></div>`:''}
+      <ol>${steps.map(s=>`<li>${esc(s.replace(/^\s*\d+[.)]\s*/,''))}</li>`).join('')}</ol></div>`:''}
     ${c.exp?`<div class="exec-sec"><div class="exec-sec-t">Expected result</div>
       <div class="exec-expected">${esc(c.exp)}</div></div>`:''}`;
 }
@@ -2861,9 +2957,18 @@ function fillProjSel(...ids){ids.forEach(id=>{const el=document.getElementById(i
     store.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
   if(activeProject!==null)el.value=activeProject;});}
 
-function openModal(id){const el=document.getElementById(id);el.classList.add('open');const modal=el.querySelector('.modal');if(modal)modal.scrollTop=0;}
+function openModal(id){const el=document.getElementById(id);el.classList.add('open');const modal=el.querySelector('.modal');if(modal)modal.scrollTop=0;if(TYPED_FORMS.includes(id))formAsOpened[id]=formText(id);}
+// Leaving a half-written form asks first: Escape or a stray click outside it
+// used to throw the text away.
+const TYPED_FORMS=['caseModal','defectModal','runModal','projectModal'], formAsOpened={};
+function formText(id){return [...document.querySelectorAll(`#${id} input,#${id} textarea,#${id} select`)].map(el=>el.value).join('\u0000');}
+function leaveModal(id){
+  if(!document.getElementById(id).classList.contains('open')) return;
+  if(TYPED_FORMS.includes(id)&&formText(id)!==formAsOpened[id]&&!confirm('Close without saving? What you typed will be lost.')) return;
+  closeModal(id);
+}
 function closeModal(id){document.getElementById(id).classList.remove('open');if(id==='caseModal')editCase=null;if(id==='defectModal')editDefect=null;}
-function closeOut(id,e){if(e.target===document.getElementById(id))closeModal(id);}
+function closeOut(id,e){if(e.target===document.getElementById(id))leaveModal(id);}
 
 function toast(msg,color){
   const w=document.getElementById('tw');
@@ -2875,7 +2980,7 @@ function toast(msg,color){
 
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
-    ['projectModal','importModal','caseModal','runModal','defectModal','cardModal','boardModal'].forEach(closeModal);
+    ['projectModal','importModal','caseModal','runModal','defectModal','cardModal','boardModal'].forEach(leaveModal);
     closeNav();
   }
 });
