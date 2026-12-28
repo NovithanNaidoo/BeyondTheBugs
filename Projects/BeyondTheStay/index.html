@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student accommodation, with your deposit protected | BeyondTheStay</title>
+<meta name="description" content="Find inspected student accommodation and book it with your deposit protected until you have moved in.">
+
+<!-- A local prototype handling test payments. It has no business in a -->
+<!-- search index. -->
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="apple-touch-icon" href="assets/img/logo.svg">
+
+<link rel="stylesheet" href="assets/css/app.css">
+<script src="assets/js/app.js" defer></script>
+<style>.buybox .calc__disclaimer{color:var(--bts-ink-muted)}.dash #main>.section{padding-block:20px}.dash #main{padding-top:88px;padding-bottom:48px}</style>
+<script src="assets/js/homes.js" defer></script>
+<script src="assets/js/demo.js" defer></script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap site-header__inner">
+
+    <a class="wordmark" href="index.html" aria-label="BeyondTheStay, home">
+      <img class="wordmark__logo" src="assets/img/logo.svg"
+           alt="" width="40" height="40" aria-hidden="true">
+      <span class="wordmark__text">
+        <span class="bts-display wordmark__name">BeyondTheStay</span>
+        <span class="bts-eyebrow wordmark__sub">Deposit protected</span>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      <a href="properties.html">Find a home</a>
+      <a href="how-it-works.html">How it works</a>
+          </nav>
+
+    <div class="site-header__actions">
+              <a class="btn btn--ghost btn--sm" href="login.html">Sign in</a>
+        <a class="btn btn--primary site-header__cta" href="login.html">Get started</a>
+      
+      <button type="button" class="btn btn--ghost menu-toggle" id="menuToggle"
+              aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile" hidden>
+    <a href="properties.html">Find a home</a>
+    <a href="how-it-works.html">How it works</a>
+          <a href="login.html">Sign in</a>
+      <a class="btn btn--primary" href="login.html">Get started</a>
+      </nav>
+</header>
+
+<main id="main">
+
+
+<!-- ====================================================================
+     HERO
+     ==================================================================== -->
+<section class="hero">
+  <span class="hero__rule" aria-hidden="true"></span>
+  <span class="hero__lines" aria-hidden="true"></span>
+
+  <div class="wrap hero__inner">
+    <p class="bts-eyebrow hero__eyebrow">Student accommodation, booked safely</p>
+
+    <h1 class="bts-display">Pay the deposit.<br><span>Keep the leverage.</span></h1>
+
+    <p class="hero__lede">
+      Your deposit is held, not handed over. It only reaches the landlord once
+      you have moved in and confirmed the place is what the advert said it was.
+      If it isn&rsquo;t, you get your money back.
+    </p>
+
+    <dl class="hero__stats">
+      <div>
+        <dt class="bts-eyebrow">Homes listed</dt>
+        <dd class="bts-display tnum">36</dd>
+      </div>
+      <div>
+        <dt class="bts-eyebrow">Cities</dt>
+        <dd class="bts-display tnum">15</dd>
+      </div>
+      <div>
+        <dt class="bts-eyebrow">Booking fee</dt>
+        <dd class="bts-display">None</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="wrap">
+    <form class="search-widget" action="properties.html" method="get">
+      <div class="search-widget__grid">
+        <div class="field">
+          <label class="bts-eyebrow" for="hero-q">Where are you studying</label>
+          <input id="hero-q" name="q" type="search" autocomplete="off"
+                 placeholder="City, suburb or institution">
+        </div>
+
+        <div class="field">
+          <label class="bts-eyebrow" for="hero-nsfas">Funding</label>
+          <select id="hero-nsfas" name="nsfas">
+            <option value="">Any</option>
+            <option value="1">NSFAS accredited only</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field__row">
+            <label class="bts-eyebrow" for="hero-max">Monthly budget</label>
+            <span class="field__value">up to <span id="heroMaxOut">R 6 000</span></span>
+          </div>
+          <input type="range" id="hero-max" name="max" min="2000" max="12000" step="250"
+                 value="6000" data-money-out="heroMaxOut"
+                 aria-label="Maximum monthly rent in rand">
+        </div>
+
+        <button type="submit" class="btn btn--primary">
+          <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          Find a home
+        </button>
+      </div>
+    </form>
+  </div>
+  <div class="hero__spacer" aria-hidden="true"></div>
+</section>
+
+<!-- ====================================================================
+     TRUST STRIP — counted, not claimed
+     ==================================================================== -->
+<section class="trust" aria-label="At a glance">
+  <div class="wrap">
+    <dl class="trust__grid">
+      <div class="trust__item">
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M2 9V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v3M2 17h20M4 17v-6h16v6M6 11V9h5v2"/></svg>
+        <div><dt class="bts-eyebrow">Homes listed</dt><dd class="bts-display tnum">36</dd></div>
+      </div>
+      <div class="trust__item">
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <div><dt class="bts-eyebrow">Cities covered</dt><dd class="bts-display tnum">15</dd></div>
+      </div>
+      <div class="trust__item">
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <div><dt class="bts-eyebrow">Verified homes</dt><dd class="bts-display tnum">36</dd></div>
+      </div>
+      <div class="trust__item">
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <div>
+          <dt class="bts-eyebrow">From</dt>
+          <dd class="bts-display tnum">R 2 800</dd>
+        </div>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<!-- ====================================================================
+     HOW THE DEPOSIT IS PROTECTED — the thing that makes this different
+     ==================================================================== -->
+<section class="section section--sunken" id="how">
+  <div class="wrap">
+    <div class="section__head">
+      <p class="bts-eyebrow section__eyebrow">How it works</p>
+      <h2 class="bts-display section__title">Nobody holds your money but us, and we hold it badly on purpose.</h2>
+      <p class="section__lede">
+        The deposit sits where it is, doing nothing. That is the point. It is not
+        working capital, it is not the landlord&rsquo;s, and it is not ours.
+      </p>
+    </div>
+
+    <ol class="steps">
+      <li class="reveal">
+        <div class="step">
+          <span class="bts-display step__n">01</span>
+          <h3 class="bts-display step__t">Request the room</h3>
+          <p class="step__b">
+            Send a request with your move-in date. It costs nothing and commits
+            you to nothing. The landlord has a deadline to answer, so a request
+            cannot sit ignored while you wait and lose other options.
+          </p>
+        </div>
+      </li>
+      <li class="reveal">
+        <div class="step" style="padding-left:4%">
+          <span class="bts-display step__n">02</span>
+          <h3 class="bts-display step__t">Pay the deposit</h3>
+          <p class="step__b">
+            Once the landlord accepts, you pay the deposit here. It is held, not
+            forwarded. The landlord can see that it has been paid &mdash; which is
+            what they actually need &mdash; without being able to touch it.
+          </p>
+        </div>
+      </li>
+      <li class="reveal">
+        <div class="step" style="padding-left:8%">
+          <span class="bts-display step__n">03</span>
+          <h3 class="bts-display step__t">Move in, then release</h3>
+          <p class="step__b">
+            You confirm you have moved in and the place matches the listing. Only
+            then does the money move. If it doesn&rsquo;t match, you raise it before
+            releasing anything, and the deposit is still yours.
+          </p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ====================================================================
+     FEATURED LISTINGS
+     ==================================================================== -->
+<section class="section">
+  <div class="wrap">
+    <div class="section__head">
+      <p class="bts-eyebrow section__eyebrow">Available now</p>
+      <h2 class="bts-display section__title">Rooms you can book today</h2>
+    </div>
+
+    <div class="listing-grid">
+                      <article class="listing-card">
+          <div class="listing-card__media">
+            <img src="assets/img/properties/property-1-58080469-44ee-418d-a7c3-.jpg"
+                 alt="Emerald House Hatfield, Hatfield"
+                 loading="lazy" width="640" height="420">
+
+                          <span class="badge-inspected">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                Verified
+              </span>
+                      </div>
+
+          <div class="listing-card__body">
+            <div class="listing-card__head">
+              <h3 class="bts-display listing-card__name">
+                <a href="property-1.html">Emerald House Hatfield</a>
+              </h3>
+              <p class="listing-card__price">
+                <b>R 5 200</b>
+                <span>per month</span>
+              </p>
+            </div>
+
+            <p class="listing-card__meta">
+              Hatfield &middot; Pretoria            </p>
+
+            <p class="listing-card__walk">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Near University of Pretoria            </p>
+
+            <ul class="chips">
+                              <li class="chip">NSFAS accredited</li>
+                                            <li class="chip">Instant book</li>
+                                            <li class="chip">Uncapped Wi-Fi</li>
+                              <li class="chip">Furnished room</li>
+                              <li class="chip">Study lounge</li>
+                                            <li class="chip chip--more"
+                    title="Laundry, Controlled access, Backup power">+3 more</li>
+                          </ul>
+
+            <p class="listing-card__foot">
+              Deposit R 5 200 &middot;
+              8 rooms available
+            </p>
+          </div>
+        </article>
+                      <article class="listing-card">
+          <div class="listing-card__media">
+            <img src="assets/img/properties/property-3-26069edd-325c-4fa8-ab6c-.jpg"
+                 alt="Durban North Student Lofts, Durban North"
+                 loading="lazy" width="640" height="420">
+
+                          <span class="badge-inspected">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                Verified
+              </span>
+                      </div>
+
+          <div class="listing-card__body">
+            <div class="listing-card__head">
+              <h3 class="bts-display listing-card__name">
+                <a href="property-3.html">Durban North Student Lofts</a>
+              </h3>
+              <p class="listing-card__price">
+                <b>R 4 550</b>
+                <span>per month</span>
+              </p>
+            </div>
+
+            <p class="listing-card__meta">
+              Durban North &middot; Durban            </p>
+
+            <p class="listing-card__walk">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Near Varsity College Durban North            </p>
+
+            <ul class="chips">
+                                            <li class="chip">Instant book</li>
+                                            <li class="chip">Shuttle service</li>
+                              <li class="chip">Secure parking</li>
+                              <li class="chip">Communal kitchen</li>
+                                            <li class="chip chip--more"
+                    title="Furnished room, Wi-Fi, Outdoor courtyard">+3 more</li>
+                          </ul>
+
+            <p class="listing-card__foot">
+              Deposit R 3 000 &middot;
+              11 rooms available
+            </p>
+          </div>
+        </article>
+                      <article class="listing-card">
+          <div class="listing-card__media">
+            <img src="assets/img/properties/property-5-991c1167-076f-4085-a68c-.jpg"
+                 alt="Obz Square Studios, Observatory"
+                 loading="lazy" width="640" height="420">
+
+                          <span class="badge-inspected">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                Verified
+              </span>
+                      </div>
+
+          <div class="listing-card__body">
+            <div class="listing-card__head">
+              <h3 class="bts-display listing-card__name">
+                <a href="property-5.html">Obz Square Studios</a>
+              </h3>
+              <p class="listing-card__price">
+                <b>R 6 400</b>
+                <span>per month</span>
+              </p>
+            </div>
+
+            <p class="listing-card__meta">
+              Observatory &middot; Cape Town            </p>
+
+            <p class="listing-card__walk">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Near University of Cape Town            </p>
+
+            <ul class="chips">
+                              <li class="chip">NSFAS accredited</li>
+                                            <li class="chip">Instant book</li>
+                                            <li class="chip">Uncapped fibre</li>
+                              <li class="chip">Furnished room</li>
+                              <li class="chip">Study deck</li>
+                                            <li class="chip chip--more"
+                    title="Laundry, Controlled access, Shuttle route">+3 more</li>
+                          </ul>
+
+            <p class="listing-card__foot">
+              Deposit R 6 400 &middot;
+              7 rooms available
+            </p>
+          </div>
+        </article>
+                      <article class="listing-card">
+          <div class="listing-card__media">
+            <img src="assets/img/properties/property-10-c8dc554e-dee8-4183-8dc9-.jpg"
+                 alt="Parktown Ridge Residence, Parktown"
+                 loading="lazy" width="640" height="420">
+
+                          <span class="badge-inspected">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                Verified
+              </span>
+                      </div>
+
+          <div class="listing-card__body">
+            <div class="listing-card__head">
+              <h3 class="bts-display listing-card__name">
+                <a href="property-10.html">Parktown Ridge Residence</a>
+              </h3>
+              <p class="listing-card__price">
+                <b>R 7 200</b>
+                <span>per month</span>
+              </p>
+            </div>
+
+            <p class="listing-card__meta">
+              Parktown &middot; Johannesburg            </p>
+
+            <p class="listing-card__walk">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Near University of the Witwatersrand            </p>
+
+            <ul class="chips">
+                              <li class="chip">NSFAS accredited</li>
+                                            <li class="chip">Instant book</li>
+                                            <li class="chip">Catered meals</li>
+                              <li class="chip">Campus shuttle</li>
+                              <li class="chip">Study hall</li>
+                                            <li class="chip chip--more"
+                    title="Backup power, Laundry, 24-hour security">+3 more</li>
+                          </ul>
+
+            <p class="listing-card__foot">
+              Deposit R 7 200 &middot;
+              8 rooms available
+            </p>
+          </div>
+        </article>
+                      <article class="listing-card">
+          <div class="listing-card__media">
+            <img src="assets/img/properties/property-9-4b71f8e7-00aa-4bdf-bb3a-.jpg"
+                 alt="Stellenbosch Dorp Street Rooms, Stellenbosch Central"
+                 loading="lazy" width="640" height="420">
+
+                          <span class="badge-inspected">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                Verified
+              </span>
+                      </div>
+
+          <div class="listing-card__body">
+            <div class="listing-card__head">
+              <h3 class="bts-display listing-card__name">
+                <a href="property-9.html">Stellenbosch Dorp Street Rooms</a>
+              </h3>
+              <p class="listing-card__price">
+                <b>R 6 800</b>
+                <span>per month</span>
+              </p>
+            </div>
+
+            <p class="listing-card__meta">
+              Stellenbosch Central &middot; Stellenbosch            </p>
+
+            <p class="listing-card__walk">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Near Stellenbosch University            </p>
+
+            <ul class="chips">
+                                            <li class="chip">Instant book</li>
+                                            <li class="chip">Walk to campus</li>
+                              <li class="chip">Furnished room</li>
+                              <li class="chip">Study lounge</li>
+                                            <li class="chip chip--more"
+                    title="Garden, Fibre, Braai area">+3 more</li>
+                          </ul>
+
+            <p class="listing-card__foot">
+              Deposit R 6 800 &middot;
+              5 rooms available
+            </p>
+          </div>
+        </article>
+                      <article class="listing-card">
+          <div class="listing-card__media">
+            <img src="assets/img/property-3.svg"
+                 alt="Westville Campus Village, Westville"
+                 loading="lazy" width="640" height="420">
+
+                          <span class="badge-inspected">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                Verified
+              </span>
+                      </div>
+
+          <div class="listing-card__body">
+            <div class="listing-card__head">
+              <h3 class="bts-display listing-card__name">
+                <a href="property-19.html">Westville Campus Village</a>
+              </h3>
+              <p class="listing-card__price">
+                <b>R 5 100</b>
+                <span>per month</span>
+              </p>
+            </div>
+
+            <p class="listing-card__meta">
+              Westville &middot; Durban            </p>
+
+            <p class="listing-card__walk">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Near University of KwaZulu-Natal            </p>
+
+            <ul class="chips">
+                              <li class="chip">NSFAS accredited</li>
+                                            <li class="chip">Instant book</li>
+                                            <li class="chip">Gym</li>
+                              <li class="chip">Backup water</li>
+                              <li class="chip">Access control</li>
+                                            <li class="chip chip--more"
+                    title="Self-catering, Fibre, Laundry">+3 more</li>
+                          </ul>
+
+            <p class="listing-card__foot">
+              Deposit R 5 100 &middot;
+              10 rooms available
+            </p>
+          </div>
+        </article>
+          </div>
+  </div>
+</section>
+
+<!-- ====================================================================
+     LANDLORD CTA
+     ==================================================================== -->
+<section class="cta-band">
+  <span class="cta-band__rule" aria-hidden="true"></span>
+  <div class="wrap cta-band__inner">
+    <div>
+      <h2 class="bts-display">Letting to students?</h2>
+      <p>
+        Protection cuts both ways. A student who knows the deposit is safe is a
+        student who commits &mdash; and you can see the money is there before
+        anyone picks up a key.
+      </p>
+    </div>
+    <a class="btn btn--primary" href="login.html" style="height:48px;padding-inline:28px">
+      List a property
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</section>
+
+</main>
+
+<div style="background:#d9ff66;color:#0b2a20;padding:9px 16px;text-align:center;font-size:.85rem;font-weight:600;position:relative;z-index:60">Interactive demo with sample data. Nothing here is a real listing and no real money moves. <a href="https://beyondthebugs.netlify.app/projects" style="color:inherit;text-decoration:underline">Back to BeyondTheBugs</a></div>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+
+      <div>
+        <span class="wordmark">
+          <img class="wordmark__logo" src="assets/img/logo.svg"
+               alt="" width="40" height="40" aria-hidden="true">
+          <span class="wordmark__text">
+            <span class="bts-display wordmark__name wordmark__name--light">BeyondTheStay</span>
+            <span class="bts-eyebrow wordmark__sub wordmark__sub--light">Deposit protected</span>
+          </span>
+        </span>
+        <p class="footer-blurb">
+          Student accommodation you can book without handing your deposit to
+          a stranger. The money is held until you have moved in and confirmed
+          the place is what was advertised.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="bts-eyebrow footer-heading">For students</h2>
+        <ul class="footer-list">
+          <li><a href="properties.html">Find a home</a></li>
+          <li><a href="how-it-works.html">How it works</a></li>
+          <li><a href="login.html">Create an account</a></li>
+          <li><a href="login.html">Sign in</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="bts-eyebrow footer-heading">For landlords</h2>
+        <ul class="footer-list">
+          <li><a href="login.html">List a property</a></li>
+          <li><a href="how-it-works.html">How deposits are protected</a></li>
+          <li><a href="how-it-works.html">Verification</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="bts-eyebrow footer-heading">Legal</h2>
+        <ul class="footer-list">
+          <li><a href="privacy.html">Privacy notice</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-legal">
+      <p class="footer-built">
+        Built by Novithan Naidoo &middot;
+        <a href="https://beyondthebugs.netlify.app">beyondthebugs.netlify.app</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

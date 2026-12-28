@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find a home | BeyondTheStay</title>
+<meta name="description" content="Find inspected student accommodation and book it with your deposit protected until you have moved in.">
+
+<!-- A local prototype handling test payments. It has no business in a -->
+<!-- search index. -->
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="apple-touch-icon" href="assets/img/logo.svg">
+
+<link rel="stylesheet" href="assets/css/app.css">
+<script src="assets/js/app.js" defer></script>
+<style>.buybox .calc__disclaimer{color:var(--bts-ink-muted)}.dash #main>.section{padding-block:20px}.dash #main{padding-top:88px;padding-bottom:48px}</style>
+<script src="assets/js/homes.js" defer></script>
+<script src="assets/js/demo.js" defer></script>
+</head>
+<body class="page--inner">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header is-solid" id="siteHeader">
+  <div class="wrap site-header__inner">
+
+    <a class="wordmark" href="index.html" aria-label="BeyondTheStay, home">
+      <img class="wordmark__logo" src="assets/img/logo.svg"
+           alt="" width="40" height="40" aria-hidden="true">
+      <span class="wordmark__text">
+        <span class="bts-display wordmark__name">BeyondTheStay</span>
+        <span class="bts-eyebrow wordmark__sub">Deposit protected</span>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      <a href="properties.html">Find a home</a>
+      <a href="how-it-works.html">How it works</a>
+          </nav>
+
+    <div class="site-header__actions">
+              <a class="btn btn--ghost btn--sm" href="login.html">Sign in</a>
+        <a class="btn btn--primary site-header__cta" href="login.html">Get started</a>
+      
+      <button type="button" class="btn btn--ghost menu-toggle" id="menuToggle"
+              aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile" hidden>
+    <a href="properties.html">Find a home</a>
+    <a href="how-it-works.html">How it works</a>
+          <a href="login.html">Sign in</a>
+      <a class="btn btn--primary" href="login.html">Get started</a>
+      </nav>
+</header>
+
+<main id="main">
+
+
+<div class="wrap page-head">
+  <p class="bts-eyebrow section__eyebrow">Student accommodation</p>
+  <h1 class="bts-display">Find a place that fits.</h1>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="search-layout">
+
+      <aside class="filters">
+        <form method="get" action="properties.html">
+          <div class="filters__head">
+            <h2 class="bts-display filters__title">Filter</h2> <a id="clearFilters" href="properties.html" hidden>Clear</a>
+                      </div>
+
+          <div class="field">
+            <label class="bts-eyebrow" for="q">Location or institution</label>
+            <input id="q" type="search" name="q" value=""
+                   placeholder="City, suburb or campus">
+          </div>
+
+          <div class="field">
+            <div class="field__row">
+              <label class="bts-eyebrow" for="max_price">Maximum monthly rent</label>
+              <span class="field__value">
+                <span id="filterMaxOut">R 12 000</span>
+              </span>
+            </div>
+            <input id="max_price" type="range" name="max_price"
+                   min="2000" max="12000" step="250"
+                   value="12000"
+                   data-money-out="filterMaxOut"
+                   aria-label="Maximum monthly rent in rand">
+          </div>
+
+          <label class="check">
+            <input type="checkbox" name="nsfas" value="1" >
+            NSFAS accredited only
+          </label>
+
+          <label class="check">
+            <input type="checkbox" name="instant" value="1" >
+            Instant book only
+          </label>
+
+          <button class="btn btn--primary btn--block" type="submit"
+                  style="margin-top:20px">Apply filters</button>
+        </form>
+      </aside>
+
+      <div>
+        <p class="results-count">
+          <b>36</b>
+          homes        </p>
+
+                  <div class="empty-state" id="noMatches" hidden><h3 class="bts-display">Nothing matches that</h3><p>Try raising the budget, or searching a wider area.</p><p><a class="btn btn--outline" href="properties.html">Clear all filters</a></p></div>
+<div class="listing-grid">
+                                        <article class="listing-card" data-home="1">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-1-58080469-44ee-418d-a7c3-.jpg"
+                       alt="Emerald House Hatfield, Hatfield"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-1.html">Emerald House Hatfield</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 5 200</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Hatfield &middot; Pretoria                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of Pretoria                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Uncapped Wi-Fi</li>
+                                          <li class="chip">Furnished room</li>
+                                          <li class="chip">Study lounge</li>
+                                                              <li class="chip chip--more"
+                          title="Laundry, Controlled access, Backup power">+3 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 5 200 &middot;
+                    8 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="3">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-3-26069edd-325c-4fa8-ab6c-.jpg"
+                       alt="Durban North Student Lofts, Durban North"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-3.html">Durban North Student Lofts</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 4 550</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Durban North &middot; Durban                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near Varsity College Durban North                  </p>
+
+                  <ul class="chips">
+                                        <li class="chip">Instant book</li>                                          <li class="chip">Shuttle service</li>
+                                          <li class="chip">Secure parking</li>
+                                          <li class="chip">Communal kitchen</li>
+                                                              <li class="chip chip--more"
+                          title="Furnished room, Wi-Fi, Outdoor courtyard">+3 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 3 000 &middot;
+                    11 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="5">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-5-991c1167-076f-4085-a68c-.jpg"
+                       alt="Obz Square Studios, Observatory"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-5.html">Obz Square Studios</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 6 400</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Observatory &middot; Cape Town                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of Cape Town                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Uncapped fibre</li>
+                                          <li class="chip">Furnished room</li>
+                                          <li class="chip">Study deck</li>
+                                                              <li class="chip chip--more"
+                          title="Laundry, Controlled access, Shuttle route">+3 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 6 400 &middot;
+                    7 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="10">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-10-c8dc554e-dee8-4183-8dc9-.jpg"
+                       alt="Parktown Ridge Residence, Parktown"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-10.html">Parktown Ridge Residence</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 7 200</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Parktown &middot; Johannesburg                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of the Witwatersrand                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Catered meals</li>
+                                          <li class="chip">Campus shuttle</li>
+                                          <li class="chip">Study hall</li>
+                                                              <li class="chip chip--more"
+                          title="Backup power, Laundry, 24-hour security">+3 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 7 200 &middot;
+                    8 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="28">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-4.svg"
+                       alt="Bult Student Village, Die Bult"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-28.html">Bult Student Village</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 4 800</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Die Bult &middot; Potchefstroom                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near North-West University                  </p>
+
+                  <ul class="chips">
+                                        <li class="chip">Instant book</li>                                          <li class="chip">Swimming pool</li>
+                                          <li class="chip">Braai facilities</li>
+                                          <li class="chip">Controlled access</li>
+                                                              <li class="chip chip--more"
+                          title="Fibre, Parking">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 4 800 &middot;
+                    10 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="22">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-22-5ec7d1bc-89b9-4900-9e6e-.jpg"
+                       alt="Summerstrand Beach Residence, Summerstrand"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-22.html">Summerstrand Beach Residence</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 4 900</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Summerstrand &middot; Gqeberha                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near Nelson Mandela University                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Near beach</li>
+                                          <li class="chip">Secure parking</li>
+                                          <li class="chip">Furnished room</li>
+                                                              <li class="chip chip--more"
+                          title="Fibre, Braai area, Laundry">+3 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 4 900 &middot;
+                    8 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="19">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-3.svg"
+                       alt="Westville Campus Village, Westville"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-19.html">Westville Campus Village</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 5 100</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Westville &middot; Durban                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of KwaZulu-Natal                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Gym</li>
+                                          <li class="chip">Backup water</li>
+                                          <li class="chip">Access control</li>
+                                                              <li class="chip chip--more"
+                          title="Self-catering, Fibre, Laundry">+3 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 5 100 &middot;
+                    10 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="9">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-9-4b71f8e7-00aa-4bdf-bb3a-.jpg"
+                       alt="Stellenbosch Dorp Street Rooms, Stellenbosch Central"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-9.html">Stellenbosch Dorp Street Rooms</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 6 800</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Stellenbosch Central &middot; Stellenbosch                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near Stellenbosch University                  </p>
+
+                  <ul class="chips">
+                                        <li class="chip">Instant book</li>                                          <li class="chip">Walk to campus</li>
+                                          <li class="chip">Furnished room</li>
+                                          <li class="chip">Study lounge</li>
+                                                              <li class="chip chip--more"
+                          title="Garden, Fibre, Braai area">+3 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 6 800 &middot;
+                    5 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="27">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-3.svg"
+                       alt="Potch Campus Rooms, Potchefstroom Central"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-27.html">Potch Campus Rooms</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 4 000</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Potchefstroom Central &middot; Potchefstroom                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near North-West University                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Walk to campus</li>
+                                          <li class="chip">Shared study space</li>
+                                          <li class="chip">Fibre</li>
+                                                              <li class="chip chip--more"
+                          title="Furnished room, Garden">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 4 000 &middot;
+                    7 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="24">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-4.svg"
+                       alt="Universitas Student Homes, Universitas"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-24.html">Universitas Student Homes</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 3 900</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Universitas &middot; Bloemfontein                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of the Free State                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Walk to campus</li>
+                                          <li class="chip">Study room</li>
+                                          <li class="chip">Off-street parking</li>
+                                                              <li class="chip chip--more"
+                          title="Fibre, Laundry">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 3 900 &middot;
+                    9 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="7">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-7-c2a76a38-3a21-4ef6-8cc8-.jpg"
+                       alt="Bellville Student Village, Bellville"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-7.html">Bellville Student Village</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 4 200</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Bellville &middot; Cape Town                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near Cape Peninsula University of Technology                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Backup power</li>
+                                          <li class="chip">24-hour security</li>
+                                          <li class="chip">Furnished room</li>
+                                                              <li class="chip chip--more"
+                          title="Communal kitchen, Wi-Fi, Bicycle storage">+3 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 4 200 &middot;
+                    14 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="11">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-11-00fa2d61-bc1b-4329-8786-.jpg"
+                       alt="Auckland Park Commons, Auckland Park"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-11.html">Auckland Park Commons</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 5 400</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Auckland Park &middot; Johannesburg                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of Johannesburg                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Covered parking</li>
+                                          <li class="chip">Communal courtyard</li>
+                                          <li class="chip">Furnished room</li>
+                                                              <li class="chip chip--more"
+                          title="Fibre, Laundry">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 5 400 &middot;
+                    11 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="31">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-3.svg"
+                       alt="Mbombela Student Commons, Sonheuwel"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-31.html">Mbombela Student Commons</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 3 500</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Sonheuwel &middot; Mbombela                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of Mpumalanga                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Campus shuttle</li>
+                                          <li class="chip">Backup power</li>
+                                          <li class="chip">Furnished room</li>
+                                                              <li class="chip chip--more"
+                          title="Communal kitchen, Wi-Fi">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 3 500 &middot;
+                    16 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="21">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-1.svg"
+                       alt="Umbilo Residence, Umbilo"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-21.html">Umbilo Residence</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 3 800</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Umbilo &middot; Durban                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near Durban University of Technology                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Catered option</li>
+                                          <li class="chip">Study hall</li>
+                                          <li class="chip">Furnished room</li>
+                                                              <li class="chip chip--more"
+                          title="24-hour security, Wi-Fi">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 3 800 &middot;
+                    19 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="12">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-2.svg"
+                       alt="Doornfontein Campus Lofts, Doornfontein"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-12.html">Doornfontein Campus Lofts</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 4 600</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Doornfontein &middot; Johannesburg                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of Johannesburg                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Rooftop study space</li>
+                                          <li class="chip">Controlled access</li>
+                                          <li class="chip">Furnished room</li>
+                                                              <li class="chip chip--more"
+                          title="Wi-Fi, Backup water">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 4 600 &middot;
+                    16 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="17">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-17-8736baf3-bd6f-4c3a-94f7-.jpg"
+                       alt="Soshanguve Student Commons, Soshanguve"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-17.html">Soshanguve Student Commons</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 2 900</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Soshanguve &middot; Pretoria                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near Tshwane University of Technology                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Campus shuttle</li>
+                                          <li class="chip">Backup power</li>
+                                          <li class="chip">Furnished room</li>
+                                                              <li class="chip chip--more"
+                          title="Communal kitchen, Wi-Fi">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 2 900 &middot;
+                    24 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="36">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-1.svg"
+                       alt="Empangeni Student Village, Empangeni Central"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-36.html">Empangeni Student Village</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 3 300</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Empangeni Central &middot; Empangeni                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of Zululand                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Campus shuttle</li>
+                                          <li class="chip">Backup power</li>
+                                          <li class="chip">Self-catering</li>
+                                                              <li class="chip chip--more"
+                          title="Wi-Fi, Parking">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 3 300 &middot;
+                    17 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="33">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-1.svg"
+                       alt="Kimberley Campus Residence, Kimberley Central"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-33.html">Kimberley Campus Residence</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 3 400</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Kimberley Central &middot; Kimberley                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near Sol Plaatje University                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Walk to campus</li>
+                                          <li class="chip">Study hall</li>
+                                          <li class="chip">24-hour security</li>
+                                                              <li class="chip chip--more"
+                          title="Furnished room, Wi-Fi">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 3 400 &middot;
+                    11 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="26">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-2.svg"
+                       alt="Langenhoven Park Flats, Langenhoven Park"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-26.html">Langenhoven Park Flats</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 3 300</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Langenhoven Park &middot; Bloemfontein                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near Central University of Technology                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Prepaid utilities</li>
+                                          <li class="chip">Braai area</li>
+                                          <li class="chip">Furnished room</li>
+                                                              <li class="chip chip--more"
+                          title="Wi-Fi, Parking">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 3 300 &middot;
+                    14 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="15">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-2.svg"
+                       alt="Sunnyside Student Flats, Sunnyside"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-15.html">Sunnyside Student Flats</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 3 600</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Sunnyside &middot; Pretoria                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of Pretoria                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Public transport</li>
+                                          <li class="chip">Furnished room</li>
+                                          <li class="chip">Prepaid electricity</li>
+                                                              <li class="chip chip--more"
+                          title="Wi-Fi, Laundry">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 3 600 &middot;
+                    20 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="35">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-1.svg"
+                       alt="Mthatha Campus Rooms, Mthatha Central"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-35.html">Mthatha Campus Rooms</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 2 800</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Mthatha Central &middot; Mthatha                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near Walter Sisulu University                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                    <li class="chip">Instant book</li>                                          <li class="chip">Study centre</li>
+                                          <li class="chip">Backup water</li>
+                                          <li class="chip">Furnished room</li>
+                                                              <li class="chip chip--more"
+                          title="Wi-Fi, Security">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 2 800 &middot;
+                    22 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="8">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-8-c72d488e-94be-4a16-a380-.jpg"
+                       alt="Sea Point Loft Studios, Sea Point"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-8.html">Sea Point Loft Studios</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 9 500</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Sea Point &middot; Cape Town                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of Cape Town                  </p>
+
+                  <ul class="chips">
+                                                                                  <li class="chip">Sea view</li>
+                                          <li class="chip">Private bathroom</li>
+                                          <li class="chip">Kitchenette</li>
+                                                              <li class="chip chip--more"
+                          title="Gym access, Fibre, Secure parking">+3 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 9 500 &middot;
+                    2 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="29">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-1.svg"
+                       alt="High Street Digs, Makhanda Central"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-29.html">High Street Digs</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 4 400</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Makhanda Central &middot; Makhanda                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near Rhodes University                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                                                              <li class="chip">Walk to campus</li>
+                                          <li class="chip">Shared kitchen</li>
+                                          <li class="chip">Fireplace</li>
+                                                              <li class="chip chip--more"
+                          title="Fibre, Garden">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 4 400 &middot;
+                    5 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="2">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-2-91b03f0e-7378-4cee-be73-.jpg"
+                       alt="Braamfontein Studio Living, Braamfontein"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-2.html">Braamfontein Studio Living</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 6 100</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Braamfontein &middot; Johannesburg                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near Wits University                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                                                              <li class="chip">Private studio</li>
+                                          <li class="chip">En-suite bathroom</li>
+                                          <li class="chip">Kitchenette</li>
+                                                              <li class="chip chip--more"
+                          title="24-hour security, Wi-Fi, On-site manager">+3 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 6 100 &middot;
+                    4 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="14">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-14-bd0c4a0d-b95b-4ba8-8bbc-.jpg"
+                       alt="Hillcrest Residence, Hillcrest"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-14.html">Hillcrest Residence</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 6 300</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Hillcrest &middot; Pretoria                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of Pretoria                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                                                              <li class="chip">Swimming pool</li>
+                                          <li class="chip">Weekly servicing</li>
+                                          <li class="chip">Gautrain nearby</li>
+                                                              <li class="chip chip--more"
+                          title="Fibre, Study room, Security">+3 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 6 300 &middot;
+                    6 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="18">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-18-dc10ac19-f8b0-4f2a-b22b-.jpg"
+                       alt="Glenwood Garden Residence, Glenwood"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-18.html">Glenwood Garden Residence</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 4 300</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Glenwood &middot; Durban                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of KwaZulu-Natal                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                                                              <li class="chip">Walk to campus</li>
+                                          <li class="chip">Garden</li>
+                                          <li class="chip">Shared kitchen</li>
+                                                              <li class="chip chip--more"
+                          title="Fibre, Off-street parking">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 4 300 &middot;
+                    6 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="25">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-1.svg"
+                       alt="Brandwag Residence, Brandwag"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-25.html">Brandwag Residence</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 4 700</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Brandwag &middot; Bloemfontein                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of the Free State                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                                                              <li class="chip">Catered meals</li>
+                                          <li class="chip">Exam quiet hours</li>
+                                          <li class="chip">Furnished room</li>
+                                                              <li class="chip chip--more"
+                          title="Security, Wi-Fi">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 4 700 &middot;
+                    12 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="4">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-4-bfccde48-6e11-45ce-88e9-.jpg"
+                       alt="Mowbray Campus Rooms, Mowbray"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-4.html">Mowbray Campus Rooms</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 4 800</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Mowbray &middot; Cape Town                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of Cape Town                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                                                              <li class="chip">Study room</li>
+                                          <li class="chip">Public transport access</li>
+                                          <li class="chip">Furnished room</li>
+                                                              <li class="chip chip--more"
+                          title="Laundry, Wi-Fi, CCTV">+3 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 4 800 &middot;
+                    6 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="13">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-13-876cfedc-c4b8-49ee-826b-.jpg"
+                       alt="Melville Student House, Melville"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-13.html">Melville Student House</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 5 800</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Melville &middot; Johannesburg                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of Johannesburg                  </p>
+
+                  <ul class="chips">
+                                                                                  <li class="chip">Garden</li>
+                                          <li class="chip">Shared kitchen</li>
+                                          <li class="chip">Pet friendly</li>
+                                                              <li class="chip chip--more"
+                          title="Fibre, Off-street parking">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 5 800 &middot;
+                    3 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="6">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-6-66b6c6fd-6975-48fb-9909-.jpg"
+                       alt="Rondebosch Garden Rooms, Rondebosch"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-6.html">Rondebosch Garden Rooms</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 5 900</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Rondebosch &middot; Cape Town                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of Cape Town                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                                                              <li class="chip">Garden</li>
+                                          <li class="chip">Shared kitchen</li>
+                                          <li class="chip">Off-street parking</li>
+                                                              <li class="chip chip--more"
+                          title="Wi-Fi, Weekly cleaning">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 5 900 &middot;
+                    4 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="30">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-2.svg"
+                       alt="Sunnyside Makhanda Rooms, Sunnyside"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-30.html">Sunnyside Makhanda Rooms</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 3 800</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Sunnyside &middot; Makhanda                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near Rhodes University                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                                                              <li class="chip">Quiet street</li>
+                                          <li class="chip">Study</li>
+                                          <li class="chip">Garden</li>
+                                                              <li class="chip chip--more"
+                          title="Wi-Fi, Off-street parking">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 3 800 &middot;
+                    4 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="23">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-3.svg"
+                       alt="Humewood Student Flats, Humewood"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-23.html">Humewood Student Flats</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 4 100</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Humewood &middot; Gqeberha                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near Nelson Mandela University                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                                                              <li class="chip">Self-catering</li>
+                                          <li class="chip">Bus route</li>
+                                          <li class="chip">Furnished room</li>
+                                                              <li class="chip chip--more"
+                          title="Wi-Fi, Communal lounge">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 4 100 &middot;
+                    6 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="34">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-1.svg"
+                       alt="Southernwood Student House, Southernwood"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-34.html">Southernwood Student House</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 3 200</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Southernwood &middot; East London                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near Walter Sisulu University                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                                                              <li class="chip">Shared kitchen</li>
+                                          <li class="chip">Secure parking</li>
+                                          <li class="chip">Furnished room</li>
+                                                              <li class="chip chip--more"
+                          title="Wi-Fi, Laundry">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 3 200 &middot;
+                    10 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="20">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-4.svg"
+                       alt="Berea Student Rooms, Berea"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-20.html">Berea Student Rooms</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 3 400</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Berea &middot; Durban                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near Durban University of Technology                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                                                              <li class="chip">Bus route</li>
+                                          <li class="chip">Furnished room</li>
+                                          <li class="chip">Prepaid electricity</li>
+                                                              <li class="chip chip--more"
+                          title="Wi-Fi, Communal lounge">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 3 400 &middot;
+                    15 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="32">
+                <div class="listing-card__media">
+                  <img src="assets/img/property-4.svg"
+                       alt="Polokwane Central Rooms, Polokwane Central"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-32.html">Polokwane Central Rooms</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 3 100</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Polokwane Central &middot; Polokwane                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near University of Limpopo                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                                                              <li class="chip">Taxi route</li>
+                                          <li class="chip">Prepaid electricity</li>
+                                          <li class="chip">Furnished room</li>
+                                                              <li class="chip chip--more"
+                          title="Wi-Fi, CCTV">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 3 100 &middot;
+                    13 rooms available
+                  </p>
+                </div>
+              </article>
+                                        <article class="listing-card" data-home="16">
+                <div class="listing-card__media">
+                  <img src="assets/img/properties/property-16-81b4fdb0-6acf-4634-bf54-.jpg"
+                       alt="Pretoria West Campus Rooms, Pretoria West"
+                       loading="lazy" width="640" height="420">
+
+                                      <span class="badge-inspected">
+                      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                      Verified
+                    </span>
+                                  </div>
+
+                <div class="listing-card__body">
+                  <div class="listing-card__head">
+                    <h3 class="bts-display listing-card__name">
+                      <a href="property-16.html">Pretoria West Campus Rooms</a>
+                    </h3>
+                    <p class="listing-card__price">
+                      <b>R 3 200</b>
+                      <span>per month</span>
+                    </p>
+                  </div>
+
+                  <p class="listing-card__meta">
+                    Pretoria West &middot; Pretoria                  </p>
+
+                  <p class="listing-card__walk">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Near Tshwane University of Technology                  </p>
+
+                  <ul class="chips">
+                    <li class="chip">NSFAS</li>                                                              <li class="chip">Study centre</li>
+                                          <li class="chip">Bicycle storage</li>
+                                          <li class="chip">Furnished room</li>
+                                                              <li class="chip chip--more"
+                          title="Wi-Fi, CCTV">+2 more</li>
+                                      </ul>
+
+                  <p class="listing-card__foot">
+                    Deposit R 3 200 &middot;
+                    18 rooms available
+                  </p>
+                </div>
+              </article>
+                      </div>
+              </div>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div style="background:#d9ff66;color:#0b2a20;padding:9px 16px;text-align:center;font-size:.85rem;font-weight:600;position:relative;z-index:60">Interactive demo with sample data. Nothing here is a real listing and no real money moves. <a href="https://beyondthebugs.netlify.app/projects" style="color:inherit;text-decoration:underline">Back to BeyondTheBugs</a></div>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+
+      <div>
+        <span class="wordmark">
+          <img class="wordmark__logo" src="assets/img/logo.svg"
+               alt="" width="40" height="40" aria-hidden="true">
+          <span class="wordmark__text">
+            <span class="bts-display wordmark__name wordmark__name--light">BeyondTheStay</span>
+            <span class="bts-eyebrow wordmark__sub wordmark__sub--light">Deposit protected</span>
+          </span>
+        </span>
+        <p class="footer-blurb">
+          Student accommodation you can book without handing your deposit to
+          a stranger. The money is held until you have moved in and confirmed
+          the place is what was advertised.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="bts-eyebrow footer-heading">For students</h2>
+        <ul class="footer-list">
+          <li><a href="properties.html">Find a home</a></li>
+          <li><a href="how-it-works.html">How it works</a></li>
+          <li><a href="login.html">Create an account</a></li>
+          <li><a href="login.html">Sign in</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="bts-eyebrow footer-heading">For landlords</h2>
+        <ul class="footer-list">
+          <li><a href="login.html">List a property</a></li>
+          <li><a href="how-it-works.html">How deposits are protected</a></li>
+          <li><a href="how-it-works.html">Verification</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="bts-eyebrow footer-heading">Legal</h2>
+        <ul class="footer-list">
+          <li><a href="privacy.html">Privacy notice</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-legal">
+      <p class="footer-built">
+        Built by Novithan Naidoo &middot;
+        <a href="https://beyondthebugs.netlify.app">beyondthebugs.netlify.app</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

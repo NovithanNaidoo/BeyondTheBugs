@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works | BeyondTheStay</title>
+<meta name="description" content="How BeyondTheStay protects a student deposit until check-in.">
+
+<!-- A local prototype handling test payments. It has no business in a -->
+<!-- search index. -->
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="apple-touch-icon" href="assets/img/logo.svg">
+
+<link rel="stylesheet" href="assets/css/app.css">
+<script src="assets/js/app.js" defer></script>
+<style>.buybox .calc__disclaimer{color:var(--bts-ink-muted)}.dash #main>.section{padding-block:20px}.dash #main{padding-top:88px;padding-bottom:48px}</style>
+<script src="assets/js/homes.js" defer></script>
+<script src="assets/js/demo.js" defer></script>
+</head>
+<body class="page--inner">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header is-solid" id="siteHeader">
+  <div class="wrap site-header__inner">
+
+    <a class="wordmark" href="index.html" aria-label="BeyondTheStay, home">
+      <img class="wordmark__logo" src="assets/img/logo.svg"
+           alt="" width="40" height="40" aria-hidden="true">
+      <span class="wordmark__text">
+        <span class="bts-display wordmark__name">BeyondTheStay</span>
+        <span class="bts-eyebrow wordmark__sub">Deposit protected</span>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      <a href="properties.html">Find a home</a>
+      <a href="how-it-works.html">How it works</a>
+          </nav>
+
+    <div class="site-header__actions">
+              <a class="btn btn--ghost btn--sm" href="login.html">Sign in</a>
+        <a class="btn btn--primary site-header__cta" href="login.html">Get started</a>
+      
+      <button type="button" class="btn btn--ghost menu-toggle" id="menuToggle"
+              aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile" hidden>
+    <a href="properties.html">Find a home</a>
+    <a href="how-it-works.html">How it works</a>
+          <a href="login.html">Sign in</a>
+      <a class="btn btn--primary" href="login.html">Get started</a>
+      </nav>
+</header>
+
+<main id="main">
+
+
+<div class="wrap page-head">
+  <p class="bts-eyebrow section__eyebrow">Transparent by design</p>
+  <h1 class="bts-display">From search to check-in, every step is visible.</h1>
+  <p class="section__lede">
+    The deposit is the part that goes wrong, so it is the part this is built
+    around. Here is exactly who holds your money, and when it moves.
+  </p>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <ol class="steps">
+      <li class="reveal">
+        <div class="step">
+          <span class="bts-display step__n">01</span>
+          <h2 class="bts-display step__t">Search</h2>
+          <p class="step__b">
+            Filter by city, institution, budget and NSFAS accreditation. Homes
+            that have not been verified are still shown &mdash; and labelled as
+            such, so the choice is yours rather than ours.
+          </p>
+        </div>
+      </li>
+      <li class="reveal">
+        <div class="step" style="padding-left:3%">
+          <span class="bts-display step__n">02</span>
+          <h2 class="bts-display step__t">Request</h2>
+          <p class="step__b">
+            Send a request with your move-in date. It costs nothing. The
+            landlord has a deadline to answer, so a request cannot sit ignored
+            while you turn down other places waiting on a reply.
+          </p>
+        </div>
+      </li>
+      <li class="reveal">
+        <div class="step" style="padding-left:6%">
+          <span class="bts-display step__n">03</span>
+          <h2 class="bts-display step__t">Pay the deposit</h2>
+          <p class="step__b">
+            Once accepted, you pay the deposit here. It is held, not forwarded.
+            The landlord can see that it has been paid &mdash; which is what
+            they actually need &mdash; without being able to touch it.
+          </p>
+        </div>
+      </li>
+      <li class="reveal">
+        <div class="step" style="padding-left:9%">
+          <span class="bts-display step__n">04</span>
+          <h2 class="bts-display step__t">Move in, then release</h2>
+          <p class="step__b">
+            You confirm you have moved in and the home matches the listing.
+            Only then does the money move. If it does not match, you raise it
+            first &mdash; and the deposit is still yours while you do.
+          </p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--sunken">
+  <div class="wrap">
+    <div class="security-band">
+      <div>
+        <p class="bts-eyebrow section__eyebrow">Under the bonnet</p>
+        <h2 class="bts-display">Trust is a workflow, not a badge.</h2>
+        <p class="section__lede">
+          A verified tick means nothing on its own. These are the controls that
+          sit behind it.
+        </p>
+      </div>
+      <ul>
+        <li>Role-based access, checked on the server rather than hidden in the interface</li>
+        <li>Passwords hashed with a modern algorithm; every query parameterised</li>
+        <li>CSRF tokens on every form that changes something</li>
+        <li>Uploaded documents checked for type and size, stored under a random name, and barred from executing</li>
+        <li>An audit log recording who released a deposit, and when</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="notice-box">
+      <p>
+        <strong>This is a demonstration build.</strong>
+        Listings are sample data, no accommodation is genuinely available
+        through it, and the payment gateway runs in test mode. No real money
+        moves at any point, and nothing here should be treated as a live
+        service.
+      </p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div style="background:#d9ff66;color:#0b2a20;padding:9px 16px;text-align:center;font-size:.85rem;font-weight:600;position:relative;z-index:60">Interactive demo with sample data. Nothing here is a real listing and no real money moves. <a href="https://beyondthebugs.netlify.app/projects" style="color:inherit;text-decoration:underline">Back to BeyondTheBugs</a></div>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+
+      <div>
+        <span class="wordmark">
+          <img class="wordmark__logo" src="assets/img/logo.svg"
+               alt="" width="40" height="40" aria-hidden="true">
+          <span class="wordmark__text">
+            <span class="bts-display wordmark__name wordmark__name--light">BeyondTheStay</span>
+            <span class="bts-eyebrow wordmark__sub wordmark__sub--light">Deposit protected</span>
+          </span>
+        </span>
+        <p class="footer-blurb">
+          Student accommodation you can book without handing your deposit to
+          a stranger. The money is held until you have moved in and confirmed
+          the place is what was advertised.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="bts-eyebrow footer-heading">For students</h2>
+        <ul class="footer-list">
+          <li><a href="properties.html">Find a home</a></li>
+          <li><a href="how-it-works.html">How it works</a></li>
+          <li><a href="login.html">Create an account</a></li>
+          <li><a href="login.html">Sign in</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="bts-eyebrow footer-heading">For landlords</h2>
+        <ul class="footer-list">
+          <li><a href="login.html">List a property</a></li>
+          <li><a href="how-it-works.html">How deposits are protected</a></li>
+          <li><a href="how-it-works.html">Verification</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="bts-eyebrow footer-heading">Legal</h2>
+        <ul class="footer-list">
+          <li><a href="privacy.html">Privacy notice</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-legal">
+      <p class="footer-built">
+        Built by Novithan Naidoo &middot;
+        <a href="https://beyondthebugs.netlify.app">beyondthebugs.netlify.app</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
