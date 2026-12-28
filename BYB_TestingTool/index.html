@@ -352,6 +352,52 @@
   tbody tr:hover { background: #fafafa; }
   tbody td { padding: 13px 18px; font-size: 13px; vertical-align: middle; }
 
+  /* ── PROJECT WORKSPACE ── */
+  .row-link { cursor: pointer; }
+  .row-link:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+  .row-link:hover strong { color: var(--green); }
+  .proj-bar {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    margin-bottom: 16px; padding: 14px 20px 0;
+  }
+  .proj-back {
+    background: none; border: none; cursor: pointer; padding: 0;
+    font: 500 12px 'Inter', sans-serif; color: var(--text-mid);
+  }
+  .proj-back:hover { color: var(--green); }
+  .proj-name { font-size: 18px; font-weight: 700; margin-top: 6px; }
+  .proj-desc { font-size: 12px; color: var(--text-mid); margin-top: 3px; line-height: 1.5; }
+  .proj-tabs { display: flex; gap: 4px; margin-top: 12px; overflow-x: auto; }
+  .proj-tab {
+    background: none; border: none; border-bottom: 2px solid transparent;
+    padding: 9px 12px; cursor: pointer; white-space: nowrap;
+    font: 500 13px 'Inter', sans-serif; color: var(--text-mid);
+  }
+  .proj-tab:hover { color: var(--text); }
+  .proj-tab.active { color: var(--green); border-bottom-color: var(--green); font-weight: 600; }
+  .proj-tab span { font-size: 11px; background: var(--bg); border-radius: 20px; padding: 1px 7px; margin-left: 4px; }
+
+  /* ── BUG SHEET ── */
+  .sheet-wrap { overflow-x: auto; }
+  .sheet { width: max-content; min-width: 100%; }
+  .sheet th, .sheet td { border-right: 1px solid var(--border); }
+  .sheet thead th { padding: 9px 10px; white-space: nowrap; }
+  .sheet thead th:first-child { position: sticky; left: 0; z-index: 2; }
+  .sheet tbody td { padding: 0; vertical-align: top; }
+  .sheet tbody td.sheet-id {
+    padding: 10px; font-family: monospace; font-size: 12px; color: var(--text-mid);
+    position: sticky; left: 0; background: var(--bg); z-index: 1;
+  }
+  .sheet textarea, .sheet input, .sheet select {
+    display: block; width: 100%; border: none; background: transparent; outline: none;
+    padding: 9px 10px; font: 13px/1.45 'Inter', sans-serif; color: var(--text);
+  }
+  .sheet textarea { resize: vertical; min-height: 56px; }
+  .sheet textarea:focus, .sheet input:focus, .sheet select:focus {
+    box-shadow: inset 0 0 0 2px var(--green); background: var(--white);
+  }
+
   /* ── KANBAN BOARD ── */
   /* ── KANBAN BOARD ──────────────────────────────────────────────────
      Columns are fixed height and scroll internally, rather than growing
@@ -655,6 +701,9 @@
       <div class="nav-item" id="nav-boards" onclick="goTo('boards',this)">
         <i class="fas fa-columns"></i> Boards
       </div>
+      <div class="nav-item" id="nav-bugsheet" onclick="goTo('bugsheet',this)">
+        <i class="fas fa-table"></i> Bug Sheet
+      </div>
     </div>
 
     <div class="nav-divider"></div>
@@ -718,6 +767,9 @@
   <!-- PAGES -->
   <div class="content">
 
+    <!-- PROJECT BAR: shown above the pages while one project is open -->
+    <div class="proj-bar" id="projectBar" style="display:none"></div>
+
     <!-- DASHBOARD -->
     <div class="page active" id="page-dashboard">
       <div class="hero">
@@ -744,10 +796,10 @@
     <div class="page" id="page-projects">
       <div class="section">
         <div class="section-hd">
-          <div><div class="section-title">Projects</div><div class="section-sub">Manage your testing projects</div></div>
+          <div><div class="section-title">Projects</div><div class="section-sub">Click a project to open its test cases, runs and defects</div></div>
           <button class="btn btn-green" onclick="openModal('projectModal')"><i class="fas fa-plus"></i> New Project</button>
         </div>
-        <table><thead><tr><th>Name</th><th>Description</th><th>Test Cases</th><th>Defects</th><th></th></tr></thead>
+        <table><thead><tr><th>Name</th><th>Description</th><th>Test Cases</th><th>Test Runs</th><th>Defects</th><th></th></tr></thead>
         <tbody id="projectsBody"></tbody></table>
       </div>
     </div>
@@ -766,7 +818,7 @@
                  the button in front of it opens the picker. -->
             <input type="file" id="importFile" accept=".json,application/json"
                    style="display:none" onchange="importCases(this)">
-            <button class="btn btn-outline" onclick="document.getElementById('importFile').click()"
+            <button class="btn btn-outline" onclick="startImport()"
                     title="Load test cases from a JSON file">
               <i class="fas fa-file-import"></i> Import
             </button>
@@ -932,6 +984,29 @@
       </div>
     </div>
 
+    <!-- BUG SHEET: the defects register as an editable spreadsheet -->
+    <div class="page" id="page-bugsheet">
+      <div class="section">
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Bug Sheet</div>
+            <div class="section-sub" id="bugSheetSub"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline" onclick="downloadBugSheet()"><i class="fas fa-file-excel"></i> Download Excel</button>
+            <button class="btn btn-green" onclick="addBugRow()"><i class="fas fa-plus"></i> Add Bug</button>
+          </div>
+        </div>
+        <div class="empty" id="bugSheetEmpty" style="display:none">
+          <i class="fas fa-table"></i><h3>No bugs recorded yet</h3>
+          <p>Click Add Bug to start a row. Bugs logged under Defects appear here too.</p>
+        </div>
+        <div class="sheet-wrap" id="bugSheetWrap">
+          <table class="sheet"><thead><tr id="bugSheetHead"></tr></thead><tbody id="bugSheetBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
     <!-- TRELLO -->
     <div class="page" id="page-trello">
       <div class="section">
@@ -954,6 +1029,18 @@
     <div class="mf">
       <button class="btn btn-outline" onclick="closeModal('projectModal')">Cancel</button>
       <button class="btn btn-green" onclick="saveProject()">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT MODAL: asks which project a file's cases belong to -->
+<div class="overlay" id="importModal" onclick="closeOut('importModal',event)">
+  <div class="modal modal-sm">
+    <div class="modal-hd"><h2>Import Test Cases</h2><button class="modal-x" onclick="closeModal('importModal')">✕</button></div>
+    <div class="fg"><label class="fl" for="iProj">Project these cases belong to</label><select class="fs" id="iProj"></select></div>
+    <div class="mf">
+      <button class="btn btn-outline" onclick="closeModal('importModal')">Cancel</button>
+      <button class="btn btn-green" onclick="chooseImportFile()">Choose File</button>
     </div>
   </div>
 </div>
@@ -993,6 +1080,7 @@
 
     <div class="fg"><label class="fl">ID *</label><input class="fi" id="cId" placeholder="e.g. TC-06"></div>
     <div class="fg"><label class="fl">Title *</label><input class="fi" id="cTitle" placeholder="Test case title"></div>
+    <div class="fg"><label class="fl">Project *</label><select class="fs" id="cProj"></select></div>
 
     <div class="fr">
       <div class="fg"><label class="fl">Layer</label>
@@ -1047,7 +1135,7 @@
   <div class="modal modal-sm">
     <div class="modal-hd"><h2>New Test Run</h2><button class="modal-x" onclick="closeModal('runModal')">✕</button></div>
     <div class="fg"><label class="fl">Run Name *</label><input class="fi" id="rName" placeholder="e.g. TR-001 — Full suite"></div>
-    <div class="fg"><label class="fl">Project</label><select class="fs" id="rProj"></select></div>
+    <div class="fg"><label class="fl">Project</label><select class="fs" id="rProj" onchange="renderRunScope()"></select></div>
 
     <!-- A run is defined by which cases it covers. Recording the build and
          environment is what makes a result reproducible later. -->
@@ -1061,7 +1149,7 @@
     <div class="fg">
       <label class="fl">Cases to include</label>
       <select class="fs" id="rScope" onchange="renderRunScope()">
-        <option value="all">All cases</option>
+        <option value="all">All cases in the project</option>
         <option value="approved">Approved only</option>
         <option value="failed">Previously failed only</option>
         <option value="layer">By layer…</option>
@@ -1113,7 +1201,7 @@
         </select>
       </div>
     </div>
-    <div class="fg"><label class="fl">Project</label><select class="fs" id="dProj"></select></div>
+    <div class="fg"><label class="fl">Project</label><select class="fs" id="dProj" onchange="fillCaseSel()"></select></div>
 
     <!-- Traceability: which test case exposed this defect. Without this
          link a defect register is just a list; with it you can answer
@@ -1255,6 +1343,74 @@ store.nextId  = store.nextId  || {project:1, case:1, run:1, defect:1};
 
 let editCase=null, editDefect=null, dragId=null;
 
+// ── PROJECT SCOPE ─────────────────────────────────────────────────────
+// The id of the open project, or null when looking across all of them.
+// Every list filters through inProject(), so an open project shows only
+// its own records and bulk actions cannot reach another project's.
+let activeProject=null, importProject=null;
+
+function inProject(item){ return activeProject===null || item.project===activeProject; }
+
+/* Cases saved before they recorded a project counted towards none, which
+   is why a project could show 0 test cases while its runs held dozens.
+   The runs know the answer: a case executed only in one project's runs
+   belongs to that project. Anything ambiguous is left alone. */
+function linkOrphanCases(){
+  const known=new Set(store.projects.map(p=>p.id));
+  [...store.cases,...(store.trash||[])].filter(c=>!known.has(c.project)).forEach(c=>{
+    const from=new Set(store.runs
+      .filter(r=>known.has(r.project)&&(r.caseIds||[]).includes(c.id))
+      .map(r=>r.project));
+    if(from.size===1) c.project=[...from][0];
+  });
+}
+
+const PROJECT_TABS=[
+  ['testcases','Test Cases',()=>store.cases],
+  ['testruns','Test Runs',()=>store.runs],
+  ['defects','Defects',()=>store.defects],
+  ['boards','Board'],
+  ['bugsheet','Bug Sheet'],
+];
+
+function openProject(id,page='testcases'){
+  if(!store.projects.some(p=>p.id===id)) return;
+  if(activeProject!==id){
+    // A filter left over from elsewhere would make the project look empty.
+    ['caseSearch','globalSearch','filterStatus','filterPriority','filterCategory','kFilterPriority','kFilterLayer']
+      .forEach(f=>{const el=document.getElementById(f);if(el)el.value='';});
+    closeExec();
+  }
+  activeProject=id;
+  goTo(page,document.getElementById('nav-projects'),true);
+  document.querySelector('.content').scrollTop=0;
+}
+
+function renderProjectBar(page){
+  const bar=document.getElementById('projectBar');
+  const p=store.projects.find(x=>x.id===activeProject);
+  bar.style.display=p?'block':'none';
+  if(!p){bar.innerHTML='';return;}
+  bar.innerHTML=`
+    <button class="proj-back" onclick="goTo('projects',document.getElementById('nav-projects'))"><i class="fas fa-arrow-left"></i> All projects</button>
+    <div class="proj-name">${esc(p.name)}</div>
+    ${p.desc?`<div class="proj-desc">${esc(p.desc)}</div>`:''}
+    <div class="proj-tabs">${PROJECT_TABS.map(([key,label,list])=>`
+      <button class="proj-tab${key===page?' active':''}" ${key===page?'aria-current="page"':''}
+        onclick="openProject(${p.id},'${key}')">${label}${list?`<span data-count="${key}"></span>`:''}</button>`).join('')}
+    </div>`;
+  updateProjectCounts();
+}
+
+// Only the numbers change here. Rebuilding the bar on every save would
+// replace a tab between mouse-down and mouse-up and swallow the click.
+function updateProjectCounts(){
+  PROJECT_TABS.forEach(([key,,list])=>{
+    const el=document.querySelector(`#projectBar [data-count="${key}"]`);
+    if(el&&list) el.textContent=list().filter(inProject).length;
+  });
+}
+
 // ── CLOUD SYNC (Supabase) ─────────────────────────────────────────────
 //
 // The tool originally kept everything in localStorage, which is tied to one
@@ -1346,6 +1502,7 @@ async function pushToCloud(){
 // localStorage is written immediately; the cloud write is debounced so a burst
 // of edits becomes one request rather than twenty.
 function saveStore(){
+  updateProjectCounts();
   localStorage.setItem('btstore2', JSON.stringify(store));
   if(!db || !cloudReady) return;
   setCloudBadge('saving');
@@ -1379,6 +1536,7 @@ const PAGE_META={
   testruns:{icon:'fa-play',label:'Test Runs'},
   defects:{icon:'fa-bug',label:'Defects'},
   boards:{icon:'fa-columns',label:'Boards'},
+  bugsheet:{icon:'fa-table',label:'Bug Sheet'},
   trello:{icon:'fa-sync',label:'Trello Sync'},
 };
 
@@ -1400,15 +1558,19 @@ function closeNav(){
   document.body.style.overflow = '';
 }
 
-function goTo(page, navEl){
+// The sidebar always shows everything; only a project's own tabs pass
+// keepProject, so leaving a project is as simple as picking any page.
+function goTo(page, navEl, keepProject=false){
   closeNav();                 // picking a page dismisses the drawer
+  if(!keepProject && activeProject!==null){ activeProject=null; closeExec(); }
+  renderProjectBar(page);
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+page)?.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   if(navEl) navEl.classList.add('active');
   const m=PAGE_META[page]||{icon:'fa-circle',label:page};
   document.getElementById('pageTitle').innerHTML=`<i class="fas ${m.icon}" style="color:var(--green);font-size:13px"></i> ${m.label}`;
-  const renders={dashboard:renderDash,projects:renderProjects,testcases:renderCases,testruns:renderRuns,defects:renderDefects,boards:renderBoards,trello:renderTrelloPage};
+  const renders={dashboard:renderDash,projects:renderProjects,testcases:renderCases,testruns:renderRuns,defects:renderDefects,boards:renderBoards,bugsheet:renderBugSheet,trello:renderTrelloPage};
   renders[page]?.();
 }
 
@@ -1511,24 +1673,25 @@ function renderDash(){
   const rd=[...store.defects].reverse().slice(0,4);
   document.getElementById('recentDefects').innerHTML=rd.map(d=>`
     <tr>
-      <td><strong>${esc(d.title)}</strong></td>
+      <td><strong>${esc(d.title||'Untitled bug')}</strong></td>
       <td>${priBadge(d.severity)}</td>
       <td>${defStatBadge(d.status)}</td>
-      <td>${projName(d.project)}</td>
+      <td>${esc(projName(d.project))}</td>
     </tr>`).join('')||`<tr><td colspan="4"><div class="empty" style="padding:30px"><i class="fas fa-bug"></i><h3>No defects yet</h3></div></td></tr>`;
 }
 
 // ── PROJECTS ──
 function renderProjects(){
-  fillProjSel('rProj','dProj','cProj');
   document.getElementById('projectsBody').innerHTML=store.projects.map(p=>`
-    <tr>
+    <tr class="row-link" tabindex="0" title="Open ${esc(p.name)}" onclick="openProject(${p.id})"
+        onkeydown="if(event.key==='Enter'&&event.target===this)openProject(${p.id})">
       <td><strong>${esc(p.name)}</strong></td>
       <td style="color:var(--text-mid)">${esc(p.desc||'')}</td>
       <td>${store.cases.filter(c=>c.project===p.id).length}</td>
+      <td>${store.runs.filter(r=>r.project===p.id).length}</td>
       <td>${store.defects.filter(d=>d.project===p.id).length}</td>
-      <td><button class="btn btn-ghost" style="color:var(--red);font-size:12px" onclick="delProject(${p.id})"><i class="fas fa-trash"></i></button></td>
-    </tr>`).join('')||`<tr><td colspan="5"><div class="empty"><i class="fas fa-folder"></i><h3>No projects yet</h3><p>Create your first project to get started.</p></div></td></tr>`;
+      <td><button class="btn btn-ghost" style="color:var(--red);font-size:12px" title="Delete project" onclick="event.stopPropagation();delProject(${p.id})"><i class="fas fa-trash"></i></button></td>
+    </tr>`).join('')||`<tr><td colspan="6"><div class="empty"><i class="fas fa-folder"></i><h3>No projects yet</h3><p>Create your first project to get started.</p></div></td></tr>`;
 }
 function saveProject(){
   const name=document.getElementById('pName').value.trim();if(!name)return;
@@ -1537,7 +1700,10 @@ function saveProject(){
   document.getElementById('pName').value='';document.getElementById('pDesc').value='';
   renderProjects();toast('Project created ✓','#16a34a');
 }
-function delProject(id){if(!confirm('Delete?'))return;store.projects=store.projects.filter(p=>p.id!==id);saveStore();renderProjects();toast('Deleted','#ef4444');}
+function delProject(id){
+  const n=store.cases.filter(c=>c.project===id).length;
+  if(!confirm(`Delete "${projName(id)}"?`+(n?`\n\nIts ${n} test case${n===1?'':'s'} will be kept, but will no longer belong to a project.`:'')))return;
+  store.projects=store.projects.filter(p=>p.id!==id);saveStore();renderProjects();toast('Deleted','#ef4444');}
 
 // ── TEST CASES ──
 function getCaseFilter(){
@@ -1582,6 +1748,7 @@ function caseMatchesQuery(c, q){
 function renderCases(){
   const f=getCaseFilter();
   let cases=[...store.cases].filter(c=>{
+    if(!inProject(c))return false;
     if(!caseMatchesQuery(c, f.q))return false;
     if(f.status&&c.status!==f.status)return false;
     if(f.priority&&c.priority!==f.priority)return false;
@@ -1608,6 +1775,7 @@ function caseCardHTML(c){
         ${priBadge(c.priority)}
         ${statBadge(c.status)}
         ${c.cat?`<span class="badge b-func">${c.cat}</span>`:''}
+        ${activeProject===null&&c.project?`<span class="badge b-ready">${esc(projName(c.project))}</span>`:''}
       </div>
       <div class="case-card-footer">
         <span>${(c.steps||'').split('\n').filter(Boolean).length} step${(c.steps||'').split('\n').filter(Boolean).length!==1?'s':''}</span>
@@ -1619,6 +1787,7 @@ function caseCardHTML(c){
 function openCaseModal(id){
   editCase=id||null;
 
+  fillProjSel('cProj');
   document.getElementById('caseMT').textContent=editCase?'Edit Test Case':'New Test Case';
 
   if(editCase){
@@ -1628,6 +1797,7 @@ function openCaseModal(id){
     document.getElementById('cId').value=c.jsonId||c.externalId||'';
     document.getElementById('cTitle').value=c.title||'';
     document.getElementById('cLayer').value=c.cat||c.layer||'functional';
+    document.getElementById('cProj').value=c.project||'';
     document.getElementById('cPriority').value=c.priority||'medium';
     document.getElementById('cStatus').value=c.status||'draft';
     document.getElementById('cDate').value=c.date||new Date().toISOString().split('T')[0];
@@ -1726,6 +1896,24 @@ function normaliseImportedCase(raw){
   };
 }
 
+function startImport(){
+  if(activeProject!==null){
+    importProject=activeProject;
+    document.getElementById('importFile').click();
+    return;
+  }
+  if(store.projects.length===0){ toast('Create a project first','#dc2626'); return; }
+  fillProjSel('iProj');
+  openModal('importModal');
+}
+
+function chooseImportFile(){
+  importProject=parseInt(document.getElementById('iProj').value)||null;
+  if(!importProject){ toast('Choose a project first','#dc2626'); return; }
+  closeModal('importModal');
+  document.getElementById('importFile').click();
+}
+
 function importCases(input){
   const file = input.files && input.files[0];
   if(!file) return;
@@ -1755,9 +1943,10 @@ function importCases(input){
     }
 
     // Skip anything whose ID is already here, so importing the same file
-    // twice updates nothing rather than creating sixty duplicates.
+    // twice updates nothing rather than creating sixty duplicates. Only
+    // this project is checked: two projects can each have their own TC-01.
     const existing = new Set(
-      store.cases.map(c => (c.jsonId||'').toString().toLowerCase()).filter(Boolean)
+      store.cases.filter(c => c.project === importProject).map(c => (c.jsonId||'').toString().toLowerCase()).filter(Boolean)
     );
 
     let added = 0, skipped = 0;
@@ -1769,7 +1958,7 @@ function importCases(input){
       if(key && existing.has(key)){ skipped++; return; }
       if(key) existing.add(key);
 
-      store.cases.push({ id: store.nextId.case++, ...c });
+      store.cases.push({ id: store.nextId.case++, ...c, project: importProject });
       added++;
     });
 
@@ -1795,7 +1984,7 @@ function importCases(input){
 }
 
 function exportCases(){
-  const cases = store.cases || [];
+  const cases = store.cases.filter(inProject);
   if(cases.length === 0){
     toast('There are no test cases to export','#dc2626');
     return;
@@ -1835,9 +2024,16 @@ function saveCase(){
     return;
   }
 
+  const project=parseInt(document.getElementById('cProj').value)||null;
+  if(!project){
+    toast('Choose which project this case belongs to','#dc2626');
+    return;
+  }
+
   const status=document.getElementById('cStatus').value;
 
   const data={
+    project,
     jsonId:jsonId,
     title:title,
     priority:document.getElementById('cPriority').value,
@@ -1923,11 +2119,11 @@ function cloneCase(id){
 // ══════════════════════════════════════════════════════════════════════
 
 function renderRuns(){
-  fillProjSel('rProj');
-  const empty=store.runs.length===0;
+  const runs=store.runs.filter(inProject);
+  const empty=runs.length===0;
   document.getElementById('runsEmpty').style.display=empty?'flex':'none';
   document.getElementById('runsTable').style.display=empty?'none':'table';
-  document.getElementById('runsBody').innerHTML=store.runs.map(r=>{
+  document.getElementById('runsBody').innerHTML=runs.map(r=>{
     const res=r.results||{};
     const vals=Object.values(res);
     const passed=vals.filter(v=>v.result==='passed').length;
@@ -1944,7 +2140,7 @@ function renderRuns(){
           ${esc(r.date||'')}${r.build?' · '+esc(r.build):''}
         </div>
       </td>
-      <td>${projName(r.project)}</td>
+      <td>${esc(projName(r.project))}</td>
       <td>${runStatBadge(r.status)}</td>
       <td>${done} / ${total}</td>
       <td style="color:#16a34a;font-weight:600">${passed}</td>
@@ -1971,21 +2167,27 @@ function openRunModal(){
   openModal('runModal');
 }
 
-// Which cases the chosen scope would include.
+// Which of the chosen project's cases the scope would include.
 function scopedCases(){
+  const project=parseInt(document.getElementById('rProj').value)||null;
+  const cases=store.cases.filter(c=>c.project===project);
   const scope=document.getElementById('rScope')?.value||'all';
-  if(scope==='approved') return store.cases.filter(c=>c.status==='approved');
-  if(scope==='failed')   return store.cases.filter(c=>c.status==='failed');
+  if(scope==='approved') return cases.filter(c=>c.status==='approved');
+  if(scope==='failed')   return cases.filter(c=>c.status==='failed');
   if(scope==='layer'){
     const l=document.getElementById('rLayer').value;
-    return store.cases.filter(c=>c.cat===l);
+    return cases.filter(c=>c.cat===l);
   }
-  return store.cases;
+  return cases;
 }
 
 function renderRunScope(){
   const scope=document.getElementById('rScope').value;
   document.getElementById('rLayerWrap').style.display=scope==='layer'?'block':'none';
+  if(!document.getElementById('rProj').value){
+    document.getElementById('rScopeCount').textContent='Choose a project to see its cases.';
+    return;
+  }
   const n=scopedCases().length;
   document.getElementById('rScopeCount').textContent=
     n===0 ? 'No cases match — the run would be empty.'
@@ -1996,6 +2198,7 @@ function saveRun(){
   const name=document.getElementById('rName').value.trim();
   if(!name){toast('Give the run a name','#ef4444');return;}
 
+  if(!document.getElementById('rProj').value){toast('Choose a project for the run','#ef4444');return;}
   const cases=scopedCases();
   if(cases.length===0){toast('No cases match that scope','#ef4444');return;}
 
@@ -2006,7 +2209,7 @@ function saveRun(){
   const run={
     id:store.nextId.run++,
     name,
-    project:parseInt(document.getElementById('rProj').value)||1,
+    project:parseInt(document.getElementById('rProj').value),
     build:document.getElementById('rBuild').value.trim(),
     env:document.getElementById('rEnv').value.trim(),
     date:new Date().toISOString().slice(0,10),
@@ -2184,17 +2387,17 @@ function execMark(result){
 
 // ── DEFECTS ──
 function renderDefects(){
-  fillProjSel('dProj');
-  const empty=store.defects.length===0;
+  const defects=store.defects.filter(inProject);
+  const empty=defects.length===0;
   document.getElementById('defectsEmpty').style.display=empty?'flex':'none';
   document.getElementById('defectsTable').style.display=empty?'none':'table';
-  document.getElementById('defectsBody').innerHTML=store.defects.map(d=>`
+  document.getElementById('defectsBody').innerHTML=defects.map(d=>`
     <tr>
-      <td style="font-family:monospace;font-size:11px;color:var(--text-light)">DEF-${String(d.id).padStart(3,'0')}</td>
-      <td><strong>${esc(d.title)}</strong></td>
+      <td style="font-family:monospace;font-size:11px;color:var(--text-light)">${bugRef(d)}</td>
+      <td><strong>${esc(d.title||'Untitled bug')}</strong></td>
       <td>${priBadge(d.severity)}</td>
       <td>${defStatBadge(d.status)}</td>
-      <td>${projName(d.project)}</td>
+      <td>${esc(projName(d.project))}</td>
       <td>${caseLabel(d.caseId)}</td>
       <td style="display:flex;gap:4px">
         <button class="btn btn-ghost" style="font-size:11px" onclick="openDefectModal(${d.id})"><i class="fas fa-edit"></i></button>
@@ -2218,37 +2421,42 @@ function fillCaseSel(){
   const sel=document.getElementById('dCase');
   if(!sel)return;
   const current=sel.value;
+  const project=parseInt(document.getElementById('dProj').value)||null;
   sel.innerHTML='<option value="">Not linked to a case</option>'+
-    store.cases.map(c=>`<option value="${c.id}">${esc(c.jsonId||('#'+c.id))} — ${esc(c.title)}</option>`).join('');
+    store.cases.filter(c=>c.project===project).map(c=>`<option value="${c.id}">${esc(c.jsonId||('#'+c.id))} — ${esc(c.title)}</option>`).join('');
   sel.value=current;
+  if(sel.selectedIndex===-1) sel.value='';   // the case belongs to another project
 }
 
 function openDefectModal(id){
   editDefect=id||null;
   fillProjSel('dProj');
-  fillCaseSel();
   document.getElementById('defMT').textContent=editDefect?'Edit Defect':'New Defect';
   if(editDefect){
     const d=store.defects.find(x=>x.id===editDefect);
     document.getElementById('dTitle').value=d.title;
     document.getElementById('dSev').value=d.severity;
     document.getElementById('dStat').value=d.status;
-    document.getElementById('dProj').value=d.project;
+    document.getElementById('dProj').value=d.project||'';
+    fillCaseSel();
     document.getElementById('dCase').value=d.caseId||'';
     document.getElementById('dDesc').value=d.desc||'';
   }else{
     ['dTitle','dDesc'].forEach(id=>document.getElementById(id).value='');
     document.getElementById('dSev').value='medium';
     document.getElementById('dStat').value='open';
+    fillCaseSel();
     document.getElementById('dCase').value='';
   }
   openModal('defectModal');
 }
 
 function saveDefect(){
-  const title=document.getElementById('dTitle').value.trim();if(!title)return;
+  const title=document.getElementById('dTitle').value.trim();
+  if(!title){toast('Defect title is required','#dc2626');return;}
+  if(!document.getElementById('dProj').value){toast('Choose which project this defect belongs to','#dc2626');return;}
   const data={title,severity:document.getElementById('dSev').value,status:document.getElementById('dStat').value,
-    project:parseInt(document.getElementById('dProj').value)||1,
+    project:parseInt(document.getElementById('dProj').value)||null,
     caseId:parseInt(document.getElementById('dCase').value)||null,
     desc:document.getElementById('dDesc').value.trim()};
   if(editDefect){
@@ -2256,12 +2464,146 @@ function saveDefect(){
     store.defects[i]={...store.defects[i],...data};
     toast('Defect updated ✓','#16a34a');
   }else{
-    store.defects.push({id:store.nextId.defect++,...data});
+    store.defects.push({id:store.nextId.defect++,found:new Date().toISOString().slice(0,10),...data});
     toast('Defect saved ✓','#16a34a');
   }
   editDefect=null;saveStore();closeModal('defectModal');renderDefects();renderDash();
 }
-function delDefect(id){if(!confirm('Delete?'))return;store.defects=store.defects.filter(d=>d.id!==id);saveStore();renderDefects();renderDash();toast('Deleted','#ef4444');}
+function delDefect(id){if(!confirm('Delete?'))return;store.defects=store.defects.filter(d=>d.id!==id);saveStore();renderDefects();renderBugSheet();renderDash();toast('Deleted','#ef4444');}
+
+// ── BUG SHEET ─────────────────────────────────────────────────────────
+// The same records as the Defects page, laid out as a spreadsheet and
+// edited in place. One list, two views: nothing is entered twice.
+const BUG_STATUS={open:'Open',inprog:'In Progress',closed:'Closed'};
+const BUG_SEVERITY={critical:'Critical',high:'High',medium:'Medium',low:'Low'};
+const BUG_COLS=[
+  {key:'found',   label:'Date Found',         width:140, type:'date'},
+  {key:'project', label:'Project',            width:150, type:'project'},
+  {key:'title',   label:'Bug',                width:230},
+  {key:'desc',    label:'Steps to Reproduce', width:260},
+  {key:'exp',     label:'Expected Result',    width:220},
+  {key:'actual',  label:'Actual Result',      width:220},
+  {key:'severity',label:'Severity',           width:115, options:BUG_SEVERITY},
+  {key:'status',  label:'Status',             width:130, options:BUG_STATUS},
+  {key:'caseId',  label:'Found By Test Case', width:200, type:'case'},
+  {key:'env',     label:'Build / Environment',width:180},
+  {key:'notes',   label:'Notes',              width:220},
+];
+
+function bugRef(d){return 'DEF-'+String(d.id).padStart(3,'0');}
+function bugCols(){return BUG_COLS.filter(c=>c.type!=='project'||activeProject===null);}
+
+function bugCellHTML(d,col){
+  const attrs=`data-bug="${d.id}" data-key="${col.key}" aria-label="${col.label}, ${bugRef(d)}"`;
+  const value=d[col.key]??'';
+  const select=pairs=>`<select ${attrs}>${pairs.map(([v,l])=>
+    `<option value="${v}"${String(v)===String(value)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  if(col.options)          return select(Object.entries(col.options));
+  if(col.type==='project') return select([['','Choose…'],...store.projects.map(p=>[p.id,p.name])]);
+  if(col.type==='case')    return select([['','Not linked'],...store.cases
+    .filter(c=>c.project===d.project).map(c=>[c.id,`${c.jsonId||'#'+c.id} ${c.title}`])]);
+  if(col.type==='date')    return `<input type="date" ${attrs} value="${esc(value)}">`;
+  return `<textarea ${attrs} rows="2">${esc(value)}</textarea>`;
+}
+
+function renderBugSheet(){
+  const bugs=store.defects.filter(inProject), cols=bugCols();
+  document.getElementById('bugSheetSub').textContent=
+    `${bugs.length} bug${bugs.length===1?'':'s'}. Click any cell to edit; changes save automatically.`;
+  document.getElementById('bugSheetEmpty').style.display=bugs.length?'none':'flex';
+  document.getElementById('bugSheetWrap').style.display=bugs.length?'block':'none';
+  document.getElementById('bugSheetHead').innerHTML='<th>ID</th>'+
+    cols.map(c=>`<th style="min-width:${c.width}px">${c.label}</th>`).join('')+'<th></th>';
+  document.getElementById('bugSheetBody').innerHTML=bugs.map(d=>`
+    <tr><td class="sheet-id">${bugRef(d)}</td>
+      ${cols.map(c=>`<td style="width:${c.width}px;max-width:${c.width}px">${bugCellHTML(d,c)}</td>`).join('')}
+      <td><button class="btn btn-ghost" style="color:var(--red);font-size:11px" title="Delete ${bugRef(d)}"
+        onclick="delDefect(${d.id})"><i class="fas fa-trash"></i></button></td></tr>`).join('');
+}
+
+document.getElementById('bugSheetBody').addEventListener('change',e=>{
+  const {bug,key}=e.target.dataset;
+  const d=store.defects.find(x=>x.id===Number(bug));
+  if(!d||!key)return;
+  if(key==='project'||key==='caseId') d[key]=parseInt(e.target.value)||null;
+  else d[key]=e.target.value.trim();
+  if(key==='project') d.caseId=null;     // the old case belongs to the old project
+  saveStore();
+  if(key==='project') renderBugSheet();  // offers the new project's cases
+});
+
+function addBugRow(){
+  const only=store.projects.length===1?store.projects[0].id:null;
+  const d={id:store.nextId.defect++,title:'',severity:'medium',status:'open',
+    project:activeProject??only,caseId:null,desc:'',found:new Date().toISOString().slice(0,10)};
+  store.defects.push(d);
+  saveStore();renderBugSheet();
+  document.querySelector(`#bugSheetBody [data-bug="${d.id}"][data-key="title"]`).focus();
+}
+
+// The Excel writer is close to a megabyte, so it loads on first use only.
+function loadExcelJS(){
+  if(window.ExcelJS) return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const el=document.createElement('script');
+    el.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+    el.integrity='sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz';
+    el.crossOrigin='anonymous';
+    el.onload=resolve;
+    el.onerror=()=>{el.remove();reject(new Error('Excel library did not load'));};
+    document.head.appendChild(el);
+  });
+}
+
+function bugCellText(d,col){
+  if(col.options) return col.options[d[col.key]]||'';
+  if(col.type==='project') return d.project?projName(d.project):'';
+  if(col.type==='case'){
+    const c=store.cases.find(x=>x.id===d.caseId);
+    return c?`${c.jsonId||'#'+c.id} ${c.title}`:'';
+  }
+  return d[col.key]||'';
+}
+
+async function downloadBugSheet(){
+  const bugs=store.defects.filter(inProject), cols=bugCols();
+  if(bugs.length===0){toast('There are no bugs to download yet','#dc2626');return;}
+  const name=activeProject===null?'All projects':projName(activeProject);
+  try{
+    await loadExcelJS();
+    const book=new ExcelJS.Workbook();
+    const sheet=book.addWorksheet('Bugs',{views:[{state:'frozen',xSplit:1,ySplit:1}]});
+    sheet.columns=[{header:'ID',key:'id',width:11},
+      ...cols.map(c=>({header:c.label,key:c.key,width:Math.round(c.width/7)}))];
+    bugs.forEach(d=>sheet.addRow({id:bugRef(d),...Object.fromEntries(cols.map(c=>[c.key,bugCellText(d,c)]))}));
+    sheet.eachRow((row,n)=>row.eachCell({includeEmpty:true},cell=>{
+      cell.alignment={wrapText:true,vertical:n===1?'middle':'top'};
+      const line={style:'thin',color:{argb:'FFD1D5DB'}};
+      cell.border={top:line,left:line,bottom:line,right:line};
+      if(n===1){
+        cell.font={bold:true,color:{argb:'FFFFFFFF'}};
+        cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF15803D'}};
+      }
+    }));
+    sheet.autoFilter={from:{row:1,column:1},to:{row:1,column:cols.length+1}};
+    // Keep the same choices when the file is edited in Excel.
+    cols.forEach((c,i)=>{ if(!c.options) return;
+      for(let n=2;n<=bugs.length+1;n++) sheet.getCell(n,i+2).dataValidation=
+        {type:'list',allowBlank:true,formulae:[`"${Object.values(c.options).join(',')}"`]};
+    });
+    const blob=new Blob([await book.xlsx.writeBuffer()],
+      {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=`${name.replace(/[^\w-]+/g,'-')}-bugs-${new Date().toISOString().slice(0,10)}.xlsx`;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    toast(`Downloaded ${bugs.length} bug${bugs.length===1?'':'s'} ✓`,'#16a34a');
+  }catch(e){
+    console.warn('Excel download failed:',e);
+    toast('Could not create the Excel file. Check your connection.','#dc2626');
+  }
+}
 
 // ── BOARDS ──
 // Failed sits after Approved: a case is written, reviewed, approved, then
@@ -2279,7 +2621,7 @@ function renderBoards(){
   const fp=document.getElementById('kFilterPriority')?.value||'';
   const fl=document.getElementById('kFilterLayer')?.value||'';
 
-  const visible=store.cases.filter(c=>
+  const visible=store.cases.filter(c=>inProject(c)&&
     (!fp||c.priority===fp) && (!fl||c.cat===fl));
 
   kb.innerHTML=BCOLS.map((col,index)=>{
@@ -2513,17 +2855,17 @@ function emptyTrash(){
 /* Move every case currently shown to the trash. Reversible, so it asks
    once rather than twice - the trash is the safety net. */
 function deleteAllCases(){
-  const cases = store.cases || [];
+  const cases = store.cases.filter(inProject);
   if(cases.length === 0){ toast('There are no test cases to delete','#6b7280'); return; }
 
   if(!confirm(
-    `Move all ${cases.length} test case${cases.length===1?'':'s'} to the trash?\n\n` +
+    `Move all ${cases.length} test case${cases.length===1?'':'s'}${activeProject===null?' from every project':' in '+projName(activeProject)} to the trash?\n\n` +
     `They can be restored from Trash afterwards.`
   )) return;
 
   const stamp = new Date().toISOString();
   cases.forEach(c=> store.trash.push({...c, deletedAt: stamp}));
-  store.cases = [];
+  store.cases = store.cases.filter(c=>!cases.includes(c));
 
   saveStore();
   if(typeof renderCases==='function')  renderCases();
@@ -2555,8 +2897,12 @@ function priBadge(p){const m={critical:'b-critical',high:'b-high',medium:'b-medi
 function statBadge(s){const m={approved:'b-approved',draft:'b-draft',failed:'b-failed'};return `<span class="badge ${m[s]||'b-draft'}">${s}</span>`;}
 function runStatBadge(s){const m={passed:'b-approved',failed:'b-failed',running:'b-running',pending:'b-pending'};return `<span class="badge ${m[s]||'b-pending'}">${s}</span>`;}
 function defStatBadge(s){const m={open:'b-open',closed:'b-closed',inprog:'b-inprog'};const l={open:'Open',closed:'Closed',inprog:'In Progress'};return `<span class="badge ${m[s]||'b-open'}">${l[s]||s}</span>`;}
-function fillProjSel(...ids){ids.forEach(id=>{const el=document.getElementById(id);if(!el)return;el.innerHTML=store.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');});}
-function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+// Starts on the open project. With none open, a blank first choice makes
+// picking one deliberate instead of defaulting to whichever is first.
+function fillProjSel(...ids){ids.forEach(id=>{const el=document.getElementById(id);if(!el)return;
+  el.innerHTML=(activeProject===null&&store.projects.length>1?'<option value="">Choose a project…</option>':'')+
+    store.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  if(activeProject!==null)el.value=activeProject;});}
 
 function openModal(id){const el=document.getElementById(id);el.classList.add('open');const modal=el.querySelector('.modal');if(modal)modal.scrollTop=0;}
 function closeModal(id){document.getElementById(id).classList.remove('open');if(id==='caseModal')editCase=null;if(id==='defectModal')editDefect=null;}
@@ -2572,7 +2918,7 @@ function toast(msg,color){
 
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
-    ['projectModal','caseModal','runModal','defectModal'].forEach(closeModal);
+    ['projectModal','importModal','caseModal','runModal','defectModal'].forEach(closeModal);
     closeNav();
   }
 });
@@ -2598,7 +2944,7 @@ window.addEventListener('resize', () => {
     setCloudBadge('local');
   }
 
-  fillProjSel('cProj','rProj','dProj');
+  linkOrphanCases();
   renderDash();
   initTrello();
 })();
