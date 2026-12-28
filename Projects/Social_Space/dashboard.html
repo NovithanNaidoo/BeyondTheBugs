@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Social Space - Dashboard</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+<body data-page="dashboard">
+    <div style="background:#10b981;color:#06281d;padding:9px 16px;text-align:center;font-size:.85rem;font-weight:600;position:relative;z-index:60">Interactive demo with sample people and posts. Everything you do stays in this browser. <button id="demo-reset" type="button" style="background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer">Reset demo</button> &middot; <a href="https://beyondthebugs.netlify.app/projects" style="color:inherit;text-decoration:underline">Back to BeyondTheBugs</a></div>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-logo">Social Space</h1>
+
+            <div class="nav-search">
+                <input type="text" id="search-users" placeholder="Search friends..." autocomplete="off">
+
+                <div id="search-results" class="search-results"></div>
+            </div>
+
+            <div class="nav-menu">
+                <button onclick="showCreatePost()" class="nav-btn">➕ Post</button>
+
+                <button onclick="showFriendRequests()" class="nav-btn">👥 Friends</button>
+
+                <button onclick="showMessages()" class="nav-btn">💬 Messages</button>
+
+                <button onclick="location.href='profile.html'" class="nav-btn">👤 Profile</button>
+
+                <a href="index.html" id="logout" class="nav-btn">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="feed-container">
+            <div id="posts-feed"></div>
+        </div>
+    </div>
+
+    <div id="create-post-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('create-post-modal')">&times;</span>
+
+            <h2>Create Post</h2>
+
+            <form id="create-post-form" enctype="multipart/form-data">
+                <textarea name="content" placeholder="What's on your mind?" required></textarea>
+
+                <input type="file" name="image" accept="image/*">
+
+                <button type="submit" class="btn-primary">Post</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="friend-requests-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('friend-requests-modal')">&times;</span>
+
+            <h2>Friend Requests</h2>
+
+            <div id="friend-requests-list"></div>
+        </div>
+    </div>
+
+    <div id="messages-modal" class="modal">
+        <div class="modal-content messages-modal-content">
+            <span class="close" onclick="closeModal('messages-modal')">&times;</span>
+
+            <div class="messages-container">
+                <div class="friends-list">
+                    <h3>Friends</h3>
+
+                    <div id="friends-list"></div>
+                </div>
+
+                <div class="chat-area">
+                    <div class="chat-header">
+                        <h3 id="chat-username">Select a friend to chat</h3>
+
+                        <button id="theme-btn" onclick="showThemeSelector()" style="display:none;">🎨</button>
+
+                        <button id="delete-chat-btn" onclick="deleteChat()" style="display:none;">🗑️</button>
+                    </div>
+
+                    <div id="chat-messages" class="chat-messages"></div>
+
+                    <div class="chat-input">
+                        <button onclick="showEmojiPicker()">😊</button>
+
+                        <input type="text" id="message-input" placeholder="Type a message..." disabled>
+
+                        <button onclick="sendMessage()" id="send-btn" disabled>Send</button>
+                    </div>
+
+                    <div id="emoji-picker" class="emoji-picker" style="display:none;">
+                        <span onclick="insertEmoji('😊')">😊</span>
+                        <span onclick="insertEmoji('😂')">😂</span>
+                        <span onclick="insertEmoji('❤️')">❤️</span>
+                        <span onclick="insertEmoji('👍')">👍</span>
+                        <span onclick="insertEmoji('🎉')">🎉</span>
+                        <span onclick="insertEmoji('🔥')">🔥</span>
+                        <span onclick="insertEmoji('😎')">😎</span>
+                        <span onclick="insertEmoji('🤗')">🤗</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="theme-selector" class="theme-selector" style="display:none;">
+                <h4>Select Theme</h4>
+
+                <button onclick="setTheme('default')">Default</button>
+                <button onclick="setTheme('doodle')">Doodle</button>
+                <button onclick="setTheme('gradient')">Gradient</button>
+                <button onclick="setTheme('matrix')">Matrix</button>
+                <button onclick="setTheme('sunset')">Sunset</button>
+                <button onclick="setTheme('ocean')">Ocean</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/demo.js"></script>
+    <script src="js/dashboard.demo.js"></script>
+</body>
+</html>
