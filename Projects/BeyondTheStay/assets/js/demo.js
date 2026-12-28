@@ -41,7 +41,7 @@
       a.textContent = 'Dashboard';
       nav.insertBefore(a, nav.children[2] || null);
     });
-    all('.site-header__actions a[href="login.html"], .mobile-nav a[href="login.html"]').forEach(function (a) {
+    all('.site-header__actions a[href*="login"], .mobile-nav a[href*="login"]').forEach(function (a) {
       if (/get started/i.test(a.textContent)) { a.remove(); return; }
       a.textContent = 'Sign out';
       a.href = 'index.html';
