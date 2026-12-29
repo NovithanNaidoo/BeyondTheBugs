@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<!-- One page, two jobs.
+     data-mode="lost"     a wrong address. Netlify serves this file by itself.
+     data-mode="offline"  no network. sw.js keeps a copy in the browser and
+                          changes this one attribute before showing it.
+     Everything is inside this file on purpose: with no network, nothing else
+     (fonts, Bootstrap, icons) can load. If you edit it, raise VERSION in sw.js. -->
+<html lang="en" data-mode="lost">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0e27">
+<title>Page not found | BeyondTheBugs</title>
+<style>
+  :root {
+    --night: #0a0e27; --dusk: #1a1f3a; --line: #343c63;
+    --text: #f1f4ff; --soft: #b4bcdc;          /* 9:1 on the background */
+    --green: #28a745; --leaf: #5fe07f; --amber: #ffc04d;
+    --mono: 'Cascadia Code', Consolas, 'Courier New', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--dusk); }
+  html[data-mode="lost"] .offline, html[data-mode="offline"] .lost { display: none; }
+  body {
+    min-height: 100vh; min-height: 100dvh; overflow-x: hidden; position: relative;
+    display: flex; flex-direction: column;
+    background: linear-gradient(135deg, var(--night), var(--dusk)) fixed;
+    color: var(--text); font: 1.0625rem/1.55 'Segoe UI', Tahoma, Verdana, sans-serif;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+
+  /* Bugs walk behind the words. The words let clicks through to them. */
+  #bugs { position: absolute; inset: 0; overflow: hidden; }
+  header, main, footer { position: relative; pointer-events: none; }
+  header a, main a, main button { pointer-events: auto; }
+  header, main, footer { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header { padding-top: 24px; font: 700 1.25rem var(--mono); }
+  header a { text-decoration: none; }
+  header span { color: var(--leaf); }
+
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: 32px; }
+  h1 { font-size: clamp(2.5rem, 7.5vw, 5rem); line-height: 1.02; letter-spacing: -.03em; font-weight: 800; max-width: 13ch; text-wrap: balance; }
+  .lead { margin-top: 18px; max-width: 34rem; color: var(--soft); font-size: 1.1875rem; }
+
+  /* The chewed cable, edge to edge */
+  .cable { width: 100vw; margin: 26px 0 22px calc(50% - 50vw); display: flex; align-items: center; height: 64px; }
+  .cable i { height: 10px; background: var(--green); flex: 1; transition: flex .6s cubic-bezier(.2,.8,.2,1); }
+  .cable i:first-child { flex: 1.9; }
+  .cable svg { flex: none; width: 150px; height: 64px; overflow: visible; }
+  .wire { fill: none; stroke-width: 3; stroke-linecap: round; }
+  .spark { stroke: var(--amber); stroke-width: 3; stroke-linecap: round; animation: spark 2.4s steps(1) infinite; }
+  .joined { opacity: 0; }
+  @keyframes spark { 0%, 8%, 16%, 100% { opacity: 0; } 4%, 12% { opacity: 1; } }
+  .fixed .spark, .fixed .frayed { opacity: 0; animation: none; }
+  .fixed .joined { opacity: 1; }
+
+  /* The defect report */
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 22px; max-width: 40rem; }
+  dt { color: var(--soft); }
+  dd { overflow-wrap: anywhere; }
+  .status { font-weight: 700; color: var(--amber); }
+  .fixed .status { color: var(--leaf); }
+
+  .actions { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; }
+  .btn { font: 600 1.0625rem 'Segoe UI', Tahoma, sans-serif; color: #fff; background: #1e7e34; border: 0; border-radius: 8px; padding: 13px 24px; cursor: pointer; text-decoration: none; }
+  .btn:hover { background: #19692c; }
+  footer { padding-bottom: 22px; color: var(--soft); font-size: 1rem; }
+  footer b { color: var(--leaf); font-variant-numeric: tabular-nums; }
+
+  .bug { position: absolute; left: 0; top: 0; width: 64px; height: 64px; padding: 6px; border: 0; background: none; cursor: crosshair; color: #23703c; will-change: transform; touch-action: manipulation; }
+  .bug svg { width: 100%; height: 100%; display: block; }
+  .bug .legs { animation: walk .24s steps(2) infinite; transform-origin: 22px 22px; }
+  @keyframes walk { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+  .bug .tick, .bug.hit .body { display: none; }
+  .bug.hit .tick { display: block; }
+  .bug.hit { color: var(--leaf); pointer-events: none; }
+  .bug.hit svg { animation: pop .9s ease-out forwards; }
+  @keyframes pop { 0% { transform: scale(.4); } 25% { transform: scale(1.35); } 100% { transform: scale(1); opacity: 0; } }
+
+  @media (max-width: 560px) {
+    .cable { margin-block: 18px 16px; }
+    dl { grid-template-columns: 1fr; gap: 0; }
+    dd { margin-bottom: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bug .legs, .bug.hit svg, .spark { animation: none; }
+    .spark { opacity: 1; }
+    .cable i { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div id="bugs"></div>
+
+<header><a href="/"><span>~/</span>BeyondTheBugs</a></header>
+
+<main>
+  <h1><span class="offline" id="headline">A bug ate the internet.</span><span class="lost">This page got away.</span></h1>
+  <p class="lead offline" id="lead">You have no connection right now. This page will load by itself when it comes back.</p>
+  <p class="lead lost">There is nothing at this address. The link may be old, or it may have a typo.</p>
+
+  <div class="cable" aria-hidden="true">
+    <i></i>
+    <svg viewBox="0 0 150 64">
+      <g class="frayed">
+        <path class="wire" stroke="#ff7b7b" d="M0 29c16 0 20-15 38-17"/>
+        <path class="wire" stroke="#ffc04d" d="M0 32c20 0 26 3 44-1"/>
+        <path class="wire" stroke="#7fb2ff" d="M0 35c14 0 20 14 34 18"/>
+        <path class="wire" stroke="#ff7b7b" d="M150 29c-14 0-18-12-32-15"/>
+        <path class="wire" stroke="#ffc04d" d="M150 32c-18 0-24-4-42 1"/>
+        <path class="wire" stroke="#7fb2ff" d="M150 35c-16 0-18 12-34 15"/>
+      </g>
+      <path class="spark" d="M62 20l8 9M76 12v12M90 20l-8 9M66 44l7-6M88 45l-8-7"/>
+      <path class="joined" fill="#28a745" d="M0 27h150v10H0zM55 20h40v24H55z"/>
+    </svg>
+    <i></i>
+  </div>
+
+  <dl>
+    <dt>Defect</dt>
+    <dd><span class="offline">No internet connection</span><span class="lost">404, page not found</span></dd>
+    <dt>Expected result</dt>
+    <dd><span id="address">The page</span> opens</dd>
+    <dt>Actual result</dt>
+    <dd><span class="offline">You are reading this instead</span><span class="lost">Nothing there</span></dd>
+    <dt>Status</dt>
+    <dd class="status" id="status" role="status">Open</dd>
+  </dl>
+
+  <div class="actions">
+    <button class="btn offline" id="retry" type="button">Try again</button>
+    <a class="btn lost" href="/">Go to the home page</a>
+    <a class="lost" href="/projects.html">See my projects</a>
+  </div>
+</main>
+
+<footer>Click the bugs to squash them. Squashed: <b id="score">0</b></footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var offline = root.dataset.mode === 'offline';
+  var $ = function (id) { return document.getElementById(id); };
+  $('address').textContent = location.host + location.pathname;
+
+  /* ── Bugs ── */
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pen = $('bugs'), bugs = [], score = 0, lastHit = 0;
+  var art = '<svg viewBox="0 0 44 44" aria-hidden="true"><g class="body">' +
+    '<g class="legs" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M13 18l-5-2-2-9M13 25H7l-5 5M14 32l-4 4 3 7M31 18l5-2 2-9M31 25h6l5 5M30 32l4 4-3 7M19 8l-3-6M25 8l3-6"/></g>' +
+    '<path fill="currentColor" d="M15.5 14a6.5 7.5 0 0 1 13 0zM12.5 16h19v13a9.5 9.5 0 0 1-19 0z"/>' +
+    '<path d="M18 22l-3 3 3 3M26 22l3 3-3 3M23 20.5l-2 9" fill="none" stroke="#5fe07f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+    '<path class="tick" d="M10 23l8 9 16-19" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function place(b, fromEdge) {
+    var w = pen.clientWidth, h = pen.clientHeight;
+    b.x = fromEdge ? (Math.random() < .5 ? -50 : w - 10) : Math.random() * (w - 60);
+    b.y = Math.random() * (h - 60);
+    b.dir = fromEdge ? (b.x < 0 ? 0 : Math.PI) : Math.random() * 6.28;
+    b.speed = 45 + Math.random() * 55;
+    draw(b);
+  }
+  function draw(b) {
+    b.el.style.transform = 'translate(' + b.x + 'px,' + b.y + 'px) rotate(' + (b.dir + Math.PI / 2) + 'rad)';
+  }
+  function squash(b) {
+    if (b.hit) return;
+    b.hit = true; b.dir = -Math.PI / 2; draw(b);     /* tick stands upright */
+    b.el.classList.add('hit');
+    $('score').textContent = ++score;
+    lastHit = Date.now();
+    setTimeout(function () { b.hit = false; b.el.classList.remove('hit'); place(b, !calm); }, 1100);
+  }
+  for (var i = 0, n = innerWidth < 600 ? 5 : 8; i < n; i++) (function () {
+    var b = { el: document.createElement('button') };
+    b.el.type = 'button'; b.el.className = 'bug'; b.el.innerHTML = art;
+    b.el.setAttribute('aria-label', 'Squash this bug');
+    b.el.addEventListener('pointerdown', function () { squash(b); });
+    b.el.addEventListener('click', function () { squash(b); });   /* keyboard */
+    pen.appendChild(b.el); bugs.push(b); place(b);
+  })();
+
+  if (!calm) {
+    var before = performance.now();
+    requestAnimationFrame(function step(now) {
+      var dt = Math.min(.05, (now - before) / 1000); before = now;
+      var w = pen.clientWidth, h = pen.clientHeight;
+      bugs.forEach(function (b) {
+        if (b.hit) return;
+        b.dir += (Math.random() - .5) * 5 * dt;
+        b.x += Math.cos(b.dir) * b.speed * dt;
+        b.y += Math.sin(b.dir) * b.speed * dt;
+        if (b.x < -55 || b.x > w - 5 || b.y < -55 || b.y > h - 5) {   /* turn back in */
+          b.x = Math.max(-55, Math.min(w - 5, b.x)); b.y = Math.max(-55, Math.min(h - 5, b.y));
+          b.dir = Math.atan2(h / 2 - b.y, w / 2 - b.x) + (Math.random() - .5);
+        }
+        draw(b);
+      });
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* ── Waiting for the network ── */
+  if (!offline) return;
+  document.title = 'No internet | BeyondTheBugs';
+  var status = $('status'), busy = false, back = false;
+
+  function check(asked) {
+    if (busy || back) return;
+    busy = true;
+    if (asked) status.textContent = 'Checking the connection';
+    /* Ask the site itself: "connected to Wi-Fi" is not the same as online. */
+    var stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, 8000);
+    fetch('/sw.js', { method: 'HEAD', cache: 'no-store', signal: stop.signal })
+      .then(function (r) { if (!r.ok) throw 0; online(); })
+      .catch(function () { status.textContent = asked ? 'Open, still no connection' : 'Open'; })
+      .then(function () { clearTimeout(timer); busy = false; });
+  }
+  function online() {
+    back = true;
+    document.body.classList.add('fixed');
+    $('headline').textContent = 'Bug fixed.';
+    status.textContent = 'Closed, you are back online';
+    $('retry').textContent = 'Open the page';
+    /* Mid-game, wait for the click instead of pulling the page away. */
+    if (Date.now() - lastHit > 4000) {
+      $('lead').textContent = 'Your connection is back. Opening the page.';
+      setTimeout(function () { location.reload(); }, 1800);
+    } else {
+      $('lead').textContent = 'Your connection is back. Open the page when you are done squashing.';
+    }
+  }
+  $('retry').addEventListener('click', function () { back ? location.reload() : check(true); });
+  addEventListener('online', function () { check(); });
+  setInterval(function () { if (!document.hidden) check(); }, 10000);
+})();
+</script>
+</body>
+</html>
