@@ -751,10 +751,6 @@
         <div class="trello-dot" style="background:var(--yellow)"></div>
         Connecting...
       </div>
-      <div class="trello-badge" id="trelloBadge">
-        <div class="trello-dot" style="background:var(--yellow)"></div>
-        Connecting...
-      </div>
       <div class="search-wrap">
         <i class="fas fa-search" style="color:var(--text-light);font-size:11px"></i>
         <input type="text" placeholder="Search test cases..." id="globalSearch" oninput="filterCases()">
@@ -1328,18 +1324,11 @@ async function initTrello(){
     const board=await r.json();
     trelloLists=board.lists; trelloCards=board.cards;
     trelloConnected=true;
-    setBadge(true);
     renderTrelloPage();
     toast('Trello connected ✓','#16a34a');
   }catch{
     trelloConnected=false;
-    setBadge(false);
   }
-}
-
-function setBadge(ok){
-  const b=document.getElementById('trelloBadge');
-  b.innerHTML=`<div class="trello-dot" style="background:${ok?'var(--green)':'var(--red)'}"></div>${ok?'Trello Live':'Trello Offline'}`;
 }
 
 function renderTrelloPage(){
