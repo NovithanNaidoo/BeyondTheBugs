@@ -6,7 +6,7 @@
    a page.
 
    Raise VERSION whenever 404.html changes, so browsers fetch the new copy. */
-const VERSION = 1;
+const VERSION = 2;
 const CACHE = 'btb-offline-' + VERSION;
 const PAGE = '/404.html';
 
