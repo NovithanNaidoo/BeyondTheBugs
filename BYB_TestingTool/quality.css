@@ -1,0 +1,94 @@
+/* Test suites, requirements and run reports. Loaded after board.css. */
+
+.q-scroll { overflow-x: auto; }
+.q-name { background: none; border: none; padding: 0; font: 600 13px 'Inter', sans-serif; color: var(--text); cursor: pointer; text-align: left; }
+.q-name.k-ref { font-family: monospace; white-space: nowrap; }
+.q-name:hover { color: var(--green); text-decoration: underline; }
+.q-sub { font-size: 12px; color: var(--text-mid); margin-top: 3px; overflow-wrap: anywhere; }
+.q-act { display: flex; gap: 4px; justify-content: flex-end; }
+.q-act .btn { white-space: nowrap; }
+.q-tally { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.q-n { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.q-passed { color: #15803d; } .q-failed { color: #b91c1c; } .q-blocked { color: #a16207; } .q-pending { color: var(--text-mid); font-weight: 500; }
+.q-refs button { background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 2px 6px; margin: 0 4px 4px 0; cursor: pointer; white-space: nowrap; }
+.q-refs button:hover { border-color: var(--green); }
+:is(.q-name, .q-refs button):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.q-stats { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--border); }
+.q-stat { padding: 16px 20px; display: grid; gap: 2px; }
+.q-stat + .q-stat { border-left: 1px solid var(--border); }
+.q-stat b { font-size: 24px; line-height: 1.2; }
+.q-stat strong { font-size: 13px; font-weight: 600; }
+.q-stat span { font-size: 12px; color: var(--text-mid); }
+.q-foot { padding: 12px 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-mid); }
+
+/* Ticking test cases */
+.q-pick { border: 1px solid var(--border); border-radius: 8px; max-height: 260px; overflow-y: auto; margin: 8px 0; }
+.q-pick label { display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 13px; cursor: pointer; }
+.q-pick label[hidden] { display: none; }
+.q-pick label:last-child { border-bottom: none; }
+.q-pick label:hover { background: var(--bg); }
+.q-pick .k-ref { flex-shrink: 0; min-width: 48px; }
+.q-pick p { padding: 14px 12px; margin: 0; }
+.q-pick input, .q-chips input { accent-color: var(--green); }
+.q-picktools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.q-picktools .fi { flex: 1; min-width: 160px; }
+.q-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 120px; overflow-y: auto; }
+.q-chips label { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+.q-chips label:has(:checked) { border-color: var(--green); background: var(--green-bg); }
+
+/* Report */
+.rp-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.rp-tools label { margin-left: auto; display: flex; gap: 7px; align-items: center; font-size: 13px; cursor: pointer; }
+.rp-tools input { accent-color: var(--green); }
+.rp { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); max-width: 860px; margin: 0 auto; padding: 36px 40px; }
+.rp-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+.rp-hd p { font-size: 13px; color: var(--text-mid); }
+.rp-hd h1 { font-size: 22px; line-height: 1.3; margin-top: 4px; overflow-wrap: anywhere; }
+.rp-verdict { font-size: 13px; font-weight: 600; border-radius: 8px; padding: 9px 14px; max-width: 260px; }
+.rp-verdict.good { background: #dcfce7; color: #166534; } .rp-verdict.bad { background: #fee2e2; color: #991b1b; } .rp-verdict.warn { background: #fef3c7; color: #854d0e; }
+.rp-facts { display: flex; flex-wrap: wrap; gap: 10px 32px; margin: 18px 0 24px; }
+.rp-facts dt { font-size: 12px; color: var(--text-mid); }
+.rp-facts dd { font-size: 13px; font-weight: 500; }
+.rp-sum { display: flex; align-items: center; gap: 36px; padding: 20px 0; border: solid var(--border); border-width: 1px 0; }
+.rp-rate { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--text-mid); line-height: 1.5; }
+.rp-rate b { font-size: 40px; line-height: 1; color: var(--text); }
+.rp-chart { flex: 1; min-width: 0; }
+.rp-bar { display: flex; gap: 2px; height: 14px; border-radius: 4px; overflow: hidden; }
+.rp-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 12px; color: var(--text-mid); }
+.rp-key i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+.rp-key b { color: var(--text); }
+.q-bg-passed { background: #16a34a; } .q-bg-failed { background: #dc2626; } .q-bg-blocked { background: #eab308; } .q-bg-skipped { background: #6b7280; } .q-bg-pending { background: #d1d5db; }
+.rr-pending { background: #f3f4f6; color: #374151; }
+.rp section:not(.rp-sum) { margin-top: 26px; font-size: 13px; }
+.rp section > p { color: var(--text-mid); margin-top: 6px; }
+.rp h2 { font-size: 14px; margin-bottom: 8px; }
+.rp table th, .rp table td { padding: 8px 10px; }
+.rp table td { overflow-wrap: anywhere; }
+.rp table .badge, .rp .run-result { white-space: nowrap; }
+.rp table td.k-ref { white-space: nowrap; width: 1%; }
+.rp footer { margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-mid); }
+
+@media (max-width: 720px) {
+  .q-stats { grid-template-columns: 1fr 1fr; }
+  .q-stat:nth-child(odd) { border-left: none; }
+  .q-stat:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .rp { padding: 22px 18px; }
+  .rp section:not(.rp-sum) { overflow-x: auto; }
+  .rp-hd, .rp-sum { flex-direction: column; align-items: stretch; gap: 16px; }
+  .rp-verdict { max-width: none; }
+  .rp-tools label { margin-left: 0; }
+}
+
+/* On paper: the report alone, without the tool around it. The tool scrolls
+   inside a fixed-height area, which would print only the first screenful. */
+@media print {
+  @page { margin: 14mm; }
+  body:has(#page-report.active) { display: block; overflow: visible; background: none; min-height: 0; }
+  body:has(#page-report.active) :is(.sidebar, .topbar, .proj-bar, .overlay, .toast-wrap, .nav-overlay, .rp-tools, #matrix) { display: none !important; }
+  body:has(#page-report.active) .main { display: block; margin: 0; height: auto; overflow: visible; }
+  body:has(#page-report.active) .content { padding: 0; overflow: visible; }
+  .rp { border: none; box-shadow: none; padding: 0; max-width: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .rp tr, .rp-sum, .rp-hd { break-inside: avoid; }
+  .rp h2 { break-after: avoid; }
+}

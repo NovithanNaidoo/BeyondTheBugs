@@ -688,6 +688,7 @@
   }
 </style>
 <link rel="stylesheet" href="board.css">
+<link rel="stylesheet" href="quality.css">
 </head>
 <body>
 
@@ -710,8 +711,14 @@
       <div class="nav-item" id="nav-testcases" onclick="goTo('testcases',this)">
         <i class="fas fa-flask"></i> Test Cases
       </div>
+      <div class="nav-item" id="nav-suites" onclick="goTo('suites',this)">
+        <i class="fas fa-layer-group"></i> Test Suites
+      </div>
       <div class="nav-item" id="nav-testruns" onclick="goTo('testruns',this)">
         <i class="fas fa-play"></i> Test Runs
+      </div>
+      <div class="nav-item" id="nav-requirements" onclick="goTo('requirements',this)">
+        <i class="fas fa-list-check"></i> Requirements
       </div>
       <div class="nav-item" id="nav-defects" onclick="goTo('defects',this)">
         <i class="fas fa-bug"></i> Defects
@@ -870,9 +877,69 @@
             <option value="end-to-end (e2e)">End-to-End</option>
             <option value="security">Security</option>
           </select>
+          <select class="select-filter" id="filterSuite" aria-label="Suite" onchange="filterCases()"></select>
         </div>
         <div class="cards-grid" id="casesGrid"></div>
       </div>
+    </div>
+
+    <!-- TEST SUITES: filled by renderSuites() in quality.js -->
+    <div class="page" id="page-suites">
+      <div class="section">
+        <div class="section-hd">
+          <div><div class="section-title">Test Suites</div><div class="section-sub">Group test cases into sets you can run together. A case can be in more than one.</div></div>
+          <button class="btn btn-green" onclick="openLink('suites')"><i class="fas fa-plus"></i> New Suite</button>
+        </div>
+        <div class="empty" id="suitesEmpty" style="display:none">
+          <i class="fas fa-layer-group"></i><h3>No test suites yet</h3>
+          <p>Try one called Smoke, with the few cases that must pass before you test anything else.</p>
+        </div>
+        <div class="q-scroll" id="suitesWrap"><table><thead><tr id="suitesHead"></tr></thead><tbody id="suitesBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- REQUIREMENTS: filled by renderRequirements() in quality.js -->
+    <div class="page" id="page-requirements">
+      <div class="section">
+        <div class="section-hd">
+          <div><div class="section-title">Requirements</div><div class="section-sub">What the system must do, and whether it has been tested</div></div>
+          <div class="k-actions">
+            <button class="btn btn-outline" onclick="openReqsFromTags()"><i class="fas fa-tags"></i> Find in tags</button>
+            <button class="btn btn-green" onclick="openLink('reqs')"><i class="fas fa-plus"></i> New Requirement</button>
+          </div>
+        </div>
+        <div class="empty" id="reqsEmpty" style="display:none">
+          <i class="fas fa-list-check"></i><h3>No requirements yet</h3>
+          <p>Add them one at a time, or use Find in tags if your test cases already have codes like BR-06.</p>
+        </div>
+        <div id="reqsWrap">
+          <div class="q-stats" id="reqStats"></div>
+          <div class="cases-toolbar">
+            <select class="select-filter" id="reqFilter" aria-label="Status" onchange="renderRequirements()">
+              <option value="">All requirements</option>
+              <option value="none">No test cases</option>
+              <option value="failed">Failing</option>
+              <option value="blocked">Blocked</option>
+              <option value="pending">Not fully run</option>
+              <option value="passed">Passing</option>
+            </select>
+          </div>
+          <div class="q-scroll"><table><thead><tr id="reqsHead"></tr></thead><tbody id="reqsBody"></tbody></table></div>
+          <div class="q-foot" id="reqsNote"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RUN REPORT: filled by renderReport() in quality.js -->
+    <div class="page" id="page-report">
+      <div class="rp-tools">
+        <button class="btn btn-outline" onclick="closeReport()"><i class="fas fa-arrow-left"></i> Back to test runs</button>
+        <span id="reportTools" style="display:contents">
+          <label><input type="checkbox" id="reportAll" onchange="reportAll=this.checked;renderReport()"> List every test case</label>
+          <button class="btn btn-green" onclick="printReport()"><i class="fas fa-file-pdf"></i> Print or save as PDF</button>
+        </span>
+      </div>
+      <article class="rp" id="reportBody"></article>
     </div>
 
     <!-- TEST RUNS -->
@@ -1124,7 +1191,7 @@
 
     <div class="fg"><label class="fl">ID *</label><input class="fi" id="cId" placeholder="Filled in when you choose a project"></div>
     <div class="fg"><label class="fl">Title *</label><input class="fi" id="cTitle" placeholder="Test case title"></div>
-    <div class="fg"><label class="fl">Project *</label><select class="fs" id="cProj" onchange="fillCaseId()"></select></div>
+    <div class="fg"><label class="fl">Project *</label><select class="fs" id="cProj" onchange="fillCaseId();renderCaseLinks()"></select></div>
 
     <div class="fr">
       <div class="fg"><label class="fl">Layer</label>
@@ -1170,6 +1237,7 @@
     <div class="fg"><label class="fl">Steps</label><textarea class="ft" id="cSteps" placeholder="1. Navigate to login&#10;2. Enter valid credentials&#10;3. Click Login"></textarea></div>
     <div class="fg"><label class="fl">Expected Result</label><textarea class="ft" id="cExpectedResult" style="min-height:55px" placeholder="What should happen?"></textarea></div>
     <div class="fg"><label class="fl">Tags</label><input class="fi" id="cTags" placeholder="low; ready; ui"></div>
+    <div id="cLinks"></div>
 
     <div class="mf">
       <button class="btn btn-outline" onclick="leaveModal('caseModal')">Cancel</button>
@@ -1203,7 +1271,13 @@
         <option value="manual">Manual cases only</option>
         <option value="automated">Automated cases only</option>
         <option value="layer">By layer…</option>
+        <option value="suite">A test suite…</option>
       </select>
+    </div>
+
+    <div class="fg" id="rSuiteWrap" style="display:none">
+      <label class="fl" for="rSuite">Test suite</label>
+      <select class="fs" id="rSuite" onchange="renderRunScope()"></select>
     </div>
 
     <div class="fg" id="rLayerWrap" style="display:none">
@@ -1225,6 +1299,31 @@
     <div class="mf">
       <button class="btn btn-outline" onclick="leaveModal('runModal')">Cancel</button>
       <button class="btn btn-green" onclick="saveRun()">Create &amp; Start Run</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUITE / REQUIREMENT MODAL -->
+<div class="overlay" id="linkModal" onclick="closeOut('linkModal',event)">
+  <div class="modal modal-lg" role="dialog" aria-labelledby="linkMT">
+    <div class="modal-hd"><h2 id="linkMT"></h2><button class="modal-x" aria-label="Close" onclick="leaveModal('linkModal')">✕</button></div>
+    <div class="fg"><label class="fl" for="lProj">Project *</label><select class="fs" id="lProj" onchange="linkProjectChanged()"></select></div>
+    <div class="fg" id="lRefWrap"><label class="fl" for="lRef">Requirement ID *</label><input class="fi" id="lRef" placeholder="e.g. BR-06"></div>
+    <div class="fg"><label class="fl" for="lName" id="lNameLabel"></label><input class="fi" id="lName"></div>
+    <div class="fg"><label class="fl" for="lDesc">Notes</label><textarea class="ft" id="lDesc" style="min-height:55px"></textarea></div>
+    <div class="fg">
+      <label class="fl" for="lSearch">Test cases</label>
+      <div class="q-picktools">
+        <input class="fi" type="search" id="lSearch" placeholder="Search by ID, title, tag, layer or priority" oninput="filterLinkCases()">
+        <button class="btn btn-outline" onclick="tickShown(true)">Tick all shown</button>
+        <button class="btn btn-ghost" onclick="tickShown(false)">Untick shown</button>
+      </div>
+      <div class="q-pick" id="lCases"></div>
+      <div class="q-sub" id="lCount"></div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-outline" onclick="leaveModal('linkModal')">Cancel</button>
+      <button class="btn btn-green" onclick="saveLink()">Save</button>
     </div>
   </div>
 </div>
@@ -1293,6 +1392,8 @@
 <!-- Board, card window, automation rules and automated results. Only
      defines functions, so it loads before the script that calls them. -->
 <script src="board.js"></script>
+<!-- Test suites, requirements and run reports. Same arrangement. -->
+<script src="quality.js"></script>
 <script>
 // ── MATRIX RAIN ──
 (function(){
@@ -1454,7 +1555,9 @@ function linkOrphanCases(){
 
 const PROJECT_TABS=[
   ['testcases','Test Cases',()=>store.cases],
+  ['suites','Suites',()=>store.suites||[]],
   ['testruns','Test Runs',()=>store.runs],
+  ['requirements','Requirements',()=>store.reqs||[]],
   ['defects','Defects',()=>store.defects],
   ['boards','Board'],
   ['bugsheet','Bug Sheet'],
@@ -1464,7 +1567,7 @@ function openProject(id,page='testcases'){
   if(!store.projects.some(p=>p.id===id)) return;
   if(activeProject!==id){
     // A filter left over from elsewhere would make the project look empty.
-    ['caseSearch','globalSearch','filterStatus','filterPriority','filterCategory','kFilterPriority','kFilterLayer']
+    ['caseSearch','globalSearch','filterStatus','filterPriority','filterCategory','filterSuite','reqFilter','kFilterPriority','kFilterLayer']
       .forEach(f=>{const el=document.getElementById(f);if(el)el.value='';});
     clearBoardFilters();
     closeExec();
@@ -1477,6 +1580,7 @@ function openProject(id,page='testcases'){
 function renderProjectBar(page){
   const bar=document.getElementById('projectBar');
   const p=store.projects.find(x=>x.id===activeProject);
+  if(page==='report') page='testruns';   // a report belongs to its run
   bar.style.display=p&&!casesMenu?'block':'none';
   if(!p||casesMenu){bar.innerHTML='';return;}
   bar.innerHTML=`
@@ -1657,7 +1761,8 @@ function saveStore(){
 
 function refreshAll(){
   updateProjectCounts();
-  renderDash();renderProjects();renderCases();renderRuns();renderDefects();renderBoards();renderBugSheet();
+  renderDash();renderProjects();renderCases();renderRuns();renderDefects();renderBoards();renderBugSheet();renderSuites();renderRequirements();
+  if(reportRunId!==null) renderReport();
   if(execRunId!==null) renderExec();
 }
 
@@ -1712,6 +1817,9 @@ const PAGE_META={
   dashboard:{icon:'fa-th-large',label:'Dashboard'},
   projects:{icon:'fa-folder',label:'Projects'},
   testcases:{icon:'fa-flask',label:'Test Cases'},
+  suites:{icon:'fa-layer-group',label:'Test Suites'},
+  requirements:{icon:'fa-list-check',label:'Requirements'},
+  report:{icon:'fa-file-lines',label:'Test Report'},
   testruns:{icon:'fa-play',label:'Test Runs'},
   defects:{icon:'fa-bug',label:'Defects'},
   boards:{icon:'fa-columns',label:'Boards'},
@@ -1751,7 +1859,7 @@ function goTo(page, navEl, keepProject=false){
   if(navEl) navEl.classList.add('active');
   const m=PAGE_META[page]||{icon:'fa-circle',label:page};
   document.getElementById('pageTitle').innerHTML=`<i class="fas ${m.icon}" style="color:var(--green);font-size:13px"></i> ${m.label}`;
-  const renders={dashboard:renderDash,projects:renderProjects,testcases:renderCases,testruns:renderRuns,defects:renderDefects,boards:renderBoards,bugsheet:renderBugSheet,trello:renderTrelloPage};
+  const renders={dashboard:renderDash,projects:renderProjects,testcases:renderCases,testruns:renderRuns,defects:renderDefects,boards:renderBoards,bugsheet:renderBugSheet,trello:renderTrelloPage,suites:renderSuites,requirements:renderRequirements,report:renderReport};
   renders[page]?.();
   applyBackground();
 }
@@ -1884,7 +1992,8 @@ function saveProject(){
 }
 function delProject(id){
   const n=store.cases.filter(c=>c.project===id).length;
-  if(!confirm(`Delete "${projName(id)}"?`+(n?`\n\nIts ${n} test case${n===1?'':'s'} will be kept, but will no longer belong to a project.`:'')))return;
+  if(!confirm(`Delete "${projName(id)}"?`+(n?`\n\nIts ${n} test case${n===1?'':'s'} will be kept, but will no longer belong to a project.`:'')+(Object.keys(LINKS).some(k=>linkList(k).some(x=>x.project===id))?'\n\nIts test suites and requirements will be deleted.':'')))return;
+  Object.keys(LINKS).forEach(k=>linkList(k).filter(x=>x.project===id).forEach(x=>dropLink(k,x.id)));
   store.projects=store.projects.filter(p=>p.id!==id);saveStore();renderProjects();toast('Deleted','#ef4444');}
 
 // ── TEST CASES ──
@@ -1902,6 +2011,7 @@ function getCaseFilter(){
     status:document.getElementById('filterStatus')?.value||'',
     priority:document.getElementById('filterPriority')?.value||'',
     cat:document.getElementById('filterCategory')?.value||'',
+    suite:document.getElementById('filterSuite')?.value||'',
   };
 }
 function filterCases(){renderCases();}
@@ -1919,7 +2029,8 @@ function caseMatchesQuery(c, q){
   const haystack = [
     c.jsonId, c.title, c.desc, c.tags,
     c.cat, c.priority, c.status,
-    c.pre, c.steps, c.exp
+    c.pre, c.steps, c.exp,
+    ...linksOf('suites',c).map(s=>s.name), ...linksOf('reqs',c).map(r=>r.ref)
   ].filter(Boolean).join(' ').toLowerCase();
 
   // Every word must appear somewhere, so "security csrf" narrows
@@ -1931,11 +2042,13 @@ function caseMatchesFilter(c, f){
   return caseMatchesQuery(c, f.q)
     && (!f.status||c.status===f.status)
     && (!f.priority||c.priority===f.priority)
-    && (!f.cat||c.cat===f.cat);
+    && (!f.cat||c.cat===f.cat)
+    && caseInSuite(c,f.suite);
 }
 
 function renderCases(){
   renderCaseSwitch();
+  renderSuiteFilter();
   const f=getCaseFilter();
   const cases=store.cases.filter(c=>inProject(c)&&caseMatchesFilter(c,f));
   const total=store.cases.filter(inProject).length;
@@ -1966,6 +2079,7 @@ function caseCardHTML(c,showProject=true){
         ${statBadge(c.status)}
         ${c.cat?`<span class="badge b-func">${c.cat}</span>`:''}
         ${showProject&&activeProject===null&&c.project?`<span class="badge b-ready">${esc(projName(c.project))}</span>`:''}
+        ${linksOf('suites',c).map(s=>`<span class="badge b-ready">${esc(s.name)}</span>`).join('')}
       </div>
       <div class="case-card-footer">
         <span>${(c.steps||'').split('\n').filter(Boolean).length} step${(c.steps||'').split('\n').filter(Boolean).length!==1?'s':''}</span>
@@ -2018,6 +2132,7 @@ function openCaseModal(id){
   }
 
   document.getElementById('cExec').value=(editCase&&store.cases.find(x=>x.id===editCase)?.exec)||'manual';
+  renderCaseLinks();
 
   openModal('caseModal');
 }
@@ -2161,7 +2276,7 @@ function importCases(input){
       if(key && existing.has(key)){ skipped++; return; }
       if(key) existing.add(key);
 
-      store.cases.push({ id: store.nextId.case++, ...c, project: importProject });
+      store.cases.push({ id: store.nextId.case++, ...c, project: importProject, ...linksFromImport(raw, importProject) });
       added++;
     });
 
@@ -2197,7 +2312,7 @@ function exportCases(){
     exported: new Date().toISOString(),
     tool: 'BeyondTheBugs Testing Tool',
     count: cases.length,
-    cases
+    cases: cases.map(caseForExport)
   };
 
   const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
@@ -2256,7 +2371,8 @@ function saveCase(){
     exp:document.getElementById('cExpectedResult').value.trim(),
     tags:document.getElementById('cTags').value.trim(),
     date:document.getElementById('cDate').value||new Date().toISOString().split('T')[0],
-    ai:false
+    ai:false,
+    ...caseLinksChosen()
   };
 
   if(editCase){
@@ -2366,6 +2482,8 @@ function renderRuns(){
       <td style="color:#dc2626;font-weight:600">${failed}</td>
       <td style="color:#a16207;font-weight:600">${blocked}</td>
       <td style="display:flex;gap:4px">
+        <button class="btn btn-ghost" style="font-size:11px" title="View report"
+          onclick="openReport(${r.id})"><i class="fas fa-file-lines"></i> Report</button>
         <button class="btn btn-ghost" style="font-size:11px" title="Execute"
           onclick="startExec(${r.id})"><i class="fas fa-play"></i></button>
         <button class="btn btn-ghost" style="color:var(--red);font-size:11px"
@@ -2374,14 +2492,18 @@ function renderRuns(){
     </tr>`;}).join('');
 }
 
-function openRunModal(){
+function openRunModal(suiteId){
   fillProjSel('rProj');
+  const suite=suiteId&&linkById('suites',suiteId);
+  if(suite) document.getElementById('rProj').value=suite.project;
   document.getElementById('rName').value =
     'TR-'+String(store.runs.length+1).padStart(3,'0')+' — '+
-    new Date().toLocaleDateString('en-ZA');
+    (suite?suite.name+' — ':'')+new Date().toLocaleDateString('en-ZA');
   document.getElementById('rBuild').value='';
   document.getElementById('rEnv').value='';
-  document.getElementById('rScope').value='all';
+  document.getElementById('rScope').value=suite?'suite':'all';
+  fillRunSuites();
+  if(suite) document.getElementById('rSuite').value=suite.id;
   renderRunScope();
   openModal('runModal');
 }
@@ -2398,12 +2520,18 @@ function scopedCases(){
     const l=document.getElementById('rLayer').value;
     return cases.filter(c=>c.cat===l);
   }
+  if(scope==='suite'){
+    const s=chosenRunSuite();
+    return s?cases.filter(c=>(c.suites||[]).includes(s.id)):[];
+  }
   return cases;
 }
 
 function renderRunScope(){
   const scope=document.getElementById('rScope').value;
   document.getElementById('rLayerWrap').style.display=scope==='layer'?'block':'none';
+  document.getElementById('rSuiteWrap').style.display=scope==='suite'?'block':'none';
+  fillRunSuites();
   if(!document.getElementById('rProj').value){
     document.getElementById('rScopeCount').textContent='Choose a project to see its cases.';
     return;
@@ -2434,6 +2562,7 @@ function saveRun(){
     env:document.getElementById('rEnv').value.trim(),
     date:new Date().toISOString().slice(0,10),
     status:'running',
+    suite:chosenRunSuite()?.name||'',
     caseIds:cases.map(c=>c.id),
     results
   };
@@ -2549,7 +2678,8 @@ function renderExec(){
       <p style="color:var(--text-mid);font-size:12px;margin-top:10px">
         Failed cases have been marked on the board. Raise a defect for each one
         that is an application fault rather than a test fault.
-      </p>`;
+      </p>
+      <button class="btn btn-green" style="margin-top:14px" onclick="openReport(${run.id})"><i class="fas fa-file-lines"></i> View report</button>`;
     document.querySelector('.exec-actions').style.display='none';
     document.getElementById('execNote').parentElement.style.display='none';
     renderRuns();renderDash();renderBoards();renderCases();
@@ -3025,8 +3155,8 @@ function fillProjSel(...ids){ids.forEach(id=>{const el=document.getElementById(i
 function openModal(id){const el=document.getElementById(id);el.classList.add('open');const modal=el.querySelector('.modal');if(modal)modal.scrollTop=0;if(TYPED_FORMS.includes(id))formAsOpened[id]=formText(id);}
 // Leaving a half-written form asks first: Escape or a stray click outside it
 // used to throw the text away.
-const TYPED_FORMS=['caseModal','defectModal','runModal','projectModal'], formAsOpened={};
-function formText(id){return [...document.querySelectorAll(`#${id} input,#${id} textarea,#${id} select`)].map(el=>el.value).join('\u0000');}
+const TYPED_FORMS=['caseModal','defectModal','runModal','projectModal','linkModal'], formAsOpened={};
+function formText(id){return [...document.querySelectorAll(`#${id} input:not([type=search]),#${id} textarea,#${id} select`)].map(el=>el.type==='checkbox'?el.checked:el.value).join('\u0000');}
 function leaveModal(id){
   if(!document.getElementById(id).classList.contains('open')) return;
   if(TYPED_FORMS.includes(id)&&formText(id)!==formAsOpened[id]&&!confirm('Close without saving? What you typed will be lost.')) return;
@@ -3045,7 +3175,7 @@ function toast(msg,color){
 
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
-    ['projectModal','importModal','caseModal','runModal','defectModal','cardModal','boardModal'].forEach(leaveModal);
+    ['projectModal','importModal','caseModal','runModal','defectModal','linkModal','cardModal','boardModal'].forEach(leaveModal);
     closeNav();
   }
 });
