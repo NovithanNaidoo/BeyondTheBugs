@@ -166,7 +166,7 @@ function cardHTML(c,prev,next){
       <div class="k-card-title">${c.jsonId?`<span class="k-ref">${esc(c.jsonId)}</span> `:''}${esc(c.title)}</div>
       <div class="k-card-foot">
         ${priBadge(c.priority)}
-        ${c.cat?`<span class="badge b-func">${esc(c.cat)}</span>`:''}
+        ${c.cat?`<span class="badge b-func">${esc(typeName(c.cat))}</span>`:''}
         ${c.exec==='automated'?`<span class="badge b-ready"><i class="fas fa-robot"></i>&nbsp;Automated</span>`:''}
       </div>
       ${c.due||ck.total||n||at||(c.members||[]).length?`<div class="k-meta">
@@ -450,7 +450,7 @@ function renderCard(){
     <div class="cd-grid"><div class="cd-main">
       ${c.archived?'<p class="cd-note">This card is archived, so it is not on the board.</p>':''}
       ${sec('fas fa-align-left','Test case',`
-        <div class="k-card-foot">${priBadge(c.priority)} ${statBadge(c.status)} ${c.cat?`<span class="badge b-func">${esc(c.cat)}</span>`:''}</div>
+        <div class="k-card-foot">${priBadge(c.priority)} ${statBadge(c.status)} ${c.cat?`<span class="badge b-func">${esc(typeName(c.cat))}</span>`:''}</div>
         ${c.desc?`<p>${esc(c.desc)}</p>`:''}${c.pre?`<p><strong>Before you start:</strong> ${esc(c.pre)}</p>`:''}
         ${steps.length?`<ol>${steps.map(s=>`<li>${esc(s.replace(/^\s*\d+[.)]\s*/,''))}</li>`).join('')}</ol>`:''}
         ${c.exp?`<div class="exec-expected">${esc(c.exp)}</div>`:''}
@@ -826,10 +826,12 @@ function previewAuto(){
     <p><strong>${m.length} tests:</strong> ${n('passed')} passed, ${n('failed')} failed, ${n('skipped')} skipped.</p>
     <p>${m.length-un.length} match a test case in ${esc(projName(project))}. ${un.length} do not.</p>
     ${un.length?`<label class="cd-row"><input type="checkbox" id="arCreate" checked> Create a test case for each test that does not match</label>
+      <div class="fg"><label class="fl" for="arType">Test type for the new cases</label><select class="fs" id="arType">${typeOptions()}</select></div>
       <details class="cd-note"><summary>Show them</summary>${un.slice(0,200).map(t=>`<div>${esc(t.name)}</div>`).join('')}</details>`:''}
     <div class="fr"><div class="fg"><label class="fl" for="arName">Run name</label><input class="fi" id="arName" value="Automated run ${today()}"></div>
       <div class="fg"><label class="fl" for="arBuild">Build under test</label><input class="fi" id="arBuild" placeholder="e.g. v1.2"></div></div>
     <div class="mf"><button class="btn btn-green" onclick="saveAuto()">Import results</button></div>`;
+  if(un.length) document.getElementById('arType').value='functional';
 }
 function saveAuto(){
   const project=Number(val('arProj')), create=document.getElementById('arCreate')?.checked, at=new Date().toISOString();
@@ -839,7 +841,7 @@ function saveAuto(){
       if(!create) return;
       // Two tests in the file can share a name; they share a case too.
       t.case=made.find(c=>c.autoName===t.key);
-      if(!t.case) made.push(t.case=newCase(project,t.name.replace(/^test[\s_-]+/,'').replace(/_/g,' '),{desc:`Automated test: ${t.suite?t.suite+' · ':''}${t.name}`,autoName:t.key}));
+      if(!t.case) made.push(t.case=newCase(project,t.name.replace(/^test[\s_-]+/,'').replace(/_/g,' '),{desc:`Automated test: ${t.suite?t.suite+' · ':''}${t.name}`,autoName:t.key,cat:val('arType')||'functional'}));
     }
     t.case.exec='automated';
     // Several tests can cover one case. One failure fails the case.

@@ -720,6 +720,9 @@
       <div class="nav-item" id="nav-requirements" onclick="goTo('requirements',this)">
         <i class="fas fa-list-check"></i> Requirements
       </div>
+      <div class="nav-item" id="nav-trends" onclick="goTo('trends',this)">
+        <i class="fas fa-chart-line"></i> Trends
+      </div>
       <div class="nav-item" id="nav-defects" onclick="goTo('defects',this)">
         <i class="fas fa-bug"></i> Defects
       </div>
@@ -728,6 +731,9 @@
       </div>
       <div class="nav-item" id="nav-bugsheet" onclick="goTo('bugsheet',this)">
         <i class="fas fa-table"></i> Bug Sheet
+      </div>
+      <div class="nav-item" id="nav-guide" onclick="goTo('guide',this)">
+        <i class="fas fa-graduation-cap"></i> Testing Guide
       </div>
     </div>
 
@@ -790,7 +796,7 @@
     <div class="page active" id="page-dashboard">
       <div class="hero">
         <h1>BeyondTheBugs</h1>
-        <p>Write, organise and execute test cases across UI, functional, integration, end-to-end, regression and security layers. Track runs, record results and raise defects linked back to the case that found them.</p>
+        <p>Write, organise and execute test cases of every type, from smoke, functional and API to unit, regression and security. Track runs, record results and raise defects linked back to the case that found them.</p>
         <div class="hero-btns">
           <button class="btn btn-green" onclick="openCaseModal()"><i class="fas fa-plus"></i> New Test Case</button>
           <button class="btn btn-outline" onclick="goTo('testcases',document.getElementById('nav-testcases'))">View All Test Cases →</button>
@@ -868,16 +874,19 @@
             <option value="medium">Medium</option>
             <option value="low">Low</option>
           </select>
-          <select class="select-filter" id="filterCategory" onchange="filterCases()">
-            <option value="">All Categories</option>
-            <option value="functional">Functional</option>
-            <option value="ui">UI</option>
-            <option value="regression">Regression</option>
-            <option value="integration">Integration</option>
-            <option value="end-to-end (e2e)">End-to-End</option>
-            <option value="security">Security</option>
-          </select>
+          <select class="select-filter" id="filterCategory" aria-label="Test type" data-types="All test types" onchange="filterCases()"></select>
           <select class="select-filter" id="filterSuite" aria-label="Suite" onchange="filterCases()"></select>
+          <select class="select-filter" id="filterExec" aria-label="Manual or automated" onchange="filterCases()">
+            <option value="">Manual &amp; automated</option>
+            <option value="manual">Manual</option>
+            <option value="automated">Automated</option>
+          </select>
+          <select class="select-filter" id="filterBox" aria-label="Design approach" onchange="filterCases()">
+            <option value="">Any approach</option>
+            <option value="black">Black-box</option>
+            <option value="white">White-box</option>
+            <option value="grey">Grey-box</option>
+          </select>
         </div>
         <div class="cards-grid" id="casesGrid"></div>
       </div>
@@ -927,6 +936,26 @@
           <div class="q-scroll"><table><thead><tr id="reqsHead"></tr></thead><tbody id="reqsBody"></tbody></table></div>
           <div class="q-foot" id="reqsNote"></div>
         </div>
+      </div>
+    </div>
+
+    <!-- TRENDS: filled by renderTrends() in quality.js -->
+    <div class="page" id="page-trends">
+      <div class="section">
+        <div class="section-hd">
+          <div><div class="section-title">Trends</div><div class="section-sub">How your results change from run to run</div></div>
+          <select class="select-filter" id="trendFilter" aria-label="Runs to include" onchange="renderTrends()"></select>
+        </div>
+        <div id="trendsBody"></div>
+      </div>
+    </div>
+
+    <!-- TESTING GUIDE: filled by renderGuide() in types.js -->
+    <div class="page" id="page-guide">
+      <div class="section">
+        <div class="section-hd"><div><div class="section-title">Testing Guide</div><div class="section-sub">What each kind of testing is, when to use it, and an example you can start from</div></div></div>
+        <p class="gd-intro">Every test case answers three questions: what type of test it is, who carries it out, and how it was designed. One case can be an API test that is automated and black-box. If you are new, learn functional, smoke and regression testing first, then API, then unit.</p>
+        <div class="gd-body"><div id="guideHow"></div><div id="guideTypes"></div></div>
       </div>
     </div>
 
@@ -1062,15 +1091,7 @@
             <option value="medium">Medium</option>
             <option value="low">Low</option>
           </select>
-          <select class="select-filter" id="kFilterLayer" onchange="renderBoards()">
-            <option value="">All layers</option>
-            <option value="ui">UI</option>
-            <option value="functional">Functional</option>
-            <option value="integration">Integration</option>
-            <option value="end-to-end (e2e)">End-to-End</option>
-            <option value="regression">Regression</option>
-            <option value="security">Security</option>
-          </select>
+          <select class="select-filter" id="kFilterLayer" aria-label="Test type" data-types="All test types" onchange="renderBoards()"></select>
           <select class="select-filter" id="kFilterLabel" aria-label="Label" onchange="renderBoards()"></select>
           <select class="select-filter" id="kFilterMember" aria-label="Member" onchange="renderBoards()"></select>
           <select class="select-filter" id="kFilterDue" aria-label="Due date" onchange="renderBoards()">
@@ -1194,15 +1215,8 @@
     <div class="fg"><label class="fl">Project *</label><select class="fs" id="cProj" onchange="fillCaseId();renderCaseLinks()"></select></div>
 
     <div class="fr">
-      <div class="fg"><label class="fl">Layer</label>
-        <select class="fs" id="cLayer">
-          <option value="functional">Functional</option>
-          <option value="ui">UI</option>
-          <option value="regression">Regression</option>
-          <option value="integration">Integration</option>
-          <option value="end-to-end (e2e)">End-to-End</option>
-          <option value="security">Security</option>
-        </select>
+      <div class="fg"><label class="fl" for="cLayer">Test type</label>
+        <select class="fs" id="cLayer" data-types=""></select>
       </div>
       <div class="fg"><label class="fl">Priority</label>
         <select class="fs" id="cPriority">
@@ -1228,8 +1242,13 @@
       </div>
     </div>
 
-    <div class="fg"><label class="fl" for="cExec">How it is tested</label>
-      <select class="fs" id="cExec"><option value="manual">Manual</option><option value="automated">Automated</option></select>
+    <div class="fr">
+      <div class="fg"><label class="fl" for="cExec">How it is tested</label>
+        <select class="fs" id="cExec"><option value="manual">Manual</option><option value="automated">Automated</option></select>
+      </div>
+      <div class="fg"><label class="fl" for="cBox">Design approach</label>
+        <select class="fs" id="cBox"><option value="">Not set</option><option value="black">Black-box (without the code)</option><option value="white">White-box (from the code)</option><option value="grey">Grey-box (a mix)</option></select>
+      </div>
     </div>
 
     <div class="fg"><label class="fl">Description</label><input class="fi" id="cDescription" placeholder="Brief description of what this test verifies"></div>
@@ -1270,7 +1289,10 @@
         <option value="failed">Previously failed only</option>
         <option value="manual">Manual cases only</option>
         <option value="automated">Automated cases only</option>
-        <option value="layer">By layer…</option>
+        <option value="black">Black-box cases only</option>
+        <option value="white">White-box cases only</option>
+        <option value="grey">Grey-box cases only</option>
+        <option value="layer">By test type…</option>
         <option value="suite">A test suite…</option>
       </select>
     </div>
@@ -1281,15 +1303,8 @@
     </div>
 
     <div class="fg" id="rLayerWrap" style="display:none">
-      <label class="fl">Layer</label>
-      <select class="fs" id="rLayer" onchange="renderRunScope()">
-        <option value="ui">UI</option>
-        <option value="functional">Functional</option>
-        <option value="integration">Integration</option>
-        <option value="end-to-end (e2e)">End-to-End</option>
-        <option value="regression">Regression</option>
-        <option value="security">Security</option>
-      </select>
+      <label class="fl" for="rLayer">Test type</label>
+      <select class="fs" id="rLayer" data-types="" onchange="renderRunScope()"></select>
     </div>
 
     <div class="fg">
@@ -1314,7 +1329,7 @@
     <div class="fg">
       <label class="fl" for="lSearch">Test cases</label>
       <div class="q-picktools">
-        <input class="fi" type="search" id="lSearch" placeholder="Search by ID, title, tag, layer or priority" oninput="filterLinkCases()">
+        <input class="fi" type="search" id="lSearch" placeholder="Search by ID, title, tag, type or priority" oninput="filterLinkCases()">
         <button class="btn btn-outline" onclick="tickShown(true)">Tick all shown</button>
         <button class="btn btn-ghost" onclick="tickShown(false)">Untick shown</button>
       </div>
@@ -1394,6 +1409,8 @@
 <script src="board.js"></script>
 <!-- Test suites, requirements and run reports. Same arrangement. -->
 <script src="quality.js"></script>
+<!-- The list of test types, which also fills their menus as it loads. -->
+<script src="types.js"></script>
 <script>
 // ── MATRIX RAIN ──
 (function(){
@@ -1558,6 +1575,7 @@ const PROJECT_TABS=[
   ['suites','Suites',()=>store.suites||[]],
   ['testruns','Test Runs',()=>store.runs],
   ['requirements','Requirements',()=>store.reqs||[]],
+  ['trends','Trends'],
   ['defects','Defects',()=>store.defects],
   ['boards','Board'],
   ['bugsheet','Bug Sheet'],
@@ -1567,7 +1585,7 @@ function openProject(id,page='testcases'){
   if(!store.projects.some(p=>p.id===id)) return;
   if(activeProject!==id){
     // A filter left over from elsewhere would make the project look empty.
-    ['caseSearch','globalSearch','filterStatus','filterPriority','filterCategory','filterSuite','reqFilter','kFilterPriority','kFilterLayer']
+    ['caseSearch','globalSearch','filterStatus','filterPriority','filterCategory','filterSuite','filterExec','filterBox','reqFilter','trendFilter','kFilterPriority','kFilterLayer']
       .forEach(f=>{const el=document.getElementById(f);if(el)el.value='';});
     clearBoardFilters();
     closeExec();
@@ -1761,7 +1779,7 @@ function saveStore(){
 
 function refreshAll(){
   updateProjectCounts();
-  renderDash();renderProjects();renderCases();renderRuns();renderDefects();renderBoards();renderBugSheet();renderSuites();renderRequirements();
+  renderDash();renderProjects();renderCases();renderRuns();renderDefects();renderBoards();renderBugSheet();renderSuites();renderRequirements();renderTrends();renderGuide();
   if(reportRunId!==null) renderReport();
   if(execRunId!==null) renderExec();
 }
@@ -1820,6 +1838,8 @@ const PAGE_META={
   suites:{icon:'fa-layer-group',label:'Test Suites'},
   requirements:{icon:'fa-list-check',label:'Requirements'},
   report:{icon:'fa-file-lines',label:'Test Report'},
+  trends:{icon:'fa-chart-line',label:'Trends'},
+  guide:{icon:'fa-graduation-cap',label:'Testing Guide'},
   testruns:{icon:'fa-play',label:'Test Runs'},
   defects:{icon:'fa-bug',label:'Defects'},
   boards:{icon:'fa-columns',label:'Boards'},
@@ -1859,7 +1879,7 @@ function goTo(page, navEl, keepProject=false){
   if(navEl) navEl.classList.add('active');
   const m=PAGE_META[page]||{icon:'fa-circle',label:page};
   document.getElementById('pageTitle').innerHTML=`<i class="fas ${m.icon}" style="color:var(--green);font-size:13px"></i> ${m.label}`;
-  const renders={dashboard:renderDash,projects:renderProjects,testcases:renderCases,testruns:renderRuns,defects:renderDefects,boards:renderBoards,bugsheet:renderBugSheet,trello:renderTrelloPage,suites:renderSuites,requirements:renderRequirements,report:renderReport};
+  const renders={dashboard:renderDash,projects:renderProjects,testcases:renderCases,testruns:renderRuns,defects:renderDefects,boards:renderBoards,bugsheet:renderBugSheet,trello:renderTrelloPage,suites:renderSuites,requirements:renderRequirements,report:renderReport,trends:renderTrends,guide:renderGuide};
   renders[page]?.();
   applyBackground();
 }
@@ -2012,6 +2032,8 @@ function getCaseFilter(){
     priority:document.getElementById('filterPriority')?.value||'',
     cat:document.getElementById('filterCategory')?.value||'',
     suite:document.getElementById('filterSuite')?.value||'',
+    exec:document.getElementById('filterExec')?.value||'',
+    box:document.getElementById('filterBox')?.value||'',
   };
 }
 function filterCases(){renderCases();}
@@ -2028,7 +2050,7 @@ function caseMatchesQuery(c, q){
   if(!q) return true;
   const haystack = [
     c.jsonId, c.title, c.desc, c.tags,
-    c.cat, c.priority, c.status,
+    typeWords(c), c.priority, c.status,
     c.pre, c.steps, c.exp,
     ...linksOf('suites',c).map(s=>s.name), ...linksOf('reqs',c).map(r=>r.ref)
   ].filter(Boolean).join(' ').toLowerCase();
@@ -2043,7 +2065,9 @@ function caseMatchesFilter(c, f){
     && (!f.status||c.status===f.status)
     && (!f.priority||c.priority===f.priority)
     && (!f.cat||c.cat===f.cat)
-    && caseInSuite(c,f.suite);
+    && caseInSuite(c,f.suite)
+    && (!f.exec||caseExec(c)===f.exec)
+    && (!f.box||c.box===f.box);
 }
 
 function renderCases(){
@@ -2077,7 +2101,9 @@ function caseCardHTML(c,showProject=true){
       <div class="case-card-tags">
         ${priBadge(c.priority)}
         ${statBadge(c.status)}
-        ${c.cat?`<span class="badge b-func">${c.cat}</span>`:''}
+        ${c.cat?`<span class="badge b-func">${esc(typeName(c.cat))}</span>`:''}
+        ${TEST_BOXES[c.box]?`<span class="badge b-func">${TEST_BOXES[c.box].label}</span>`:''}
+        ${c.exec==='automated'?'<span class="badge b-func">Automated</span>':''}
         ${showProject&&activeProject===null&&c.project?`<span class="badge b-ready">${esc(projName(c.project))}</span>`:''}
         ${linksOf('suites',c).map(s=>`<span class="badge b-ready">${esc(s.name)}</span>`).join('')}
       </div>
@@ -2131,6 +2157,7 @@ function openCaseModal(id){
     fillCaseId();
   }
 
+  document.getElementById('cBox').value=(editCase&&store.cases.find(x=>x.id===editCase)?.box)||'';
   document.getElementById('cExec').value=(editCase&&store.cases.find(x=>x.id===editCase)?.exec)||'manual';
   renderCaseLinks();
 
@@ -2175,21 +2202,8 @@ function normaliseImportedCase(raw){
   const status   = allowedStatus.includes((raw.status||'').toLowerCase())
                  ? raw.status.toLowerCase() : 'draft';
 
-  // Map whatever the file calls the layer onto one of the six this tool
-  // offers. "Logic" cases - pure calculation, no browser - belong under
-  // functional here, since there is no separate layer for them.
-  const CAT_MAP = {
-    'ui':'ui', 'user interface':'ui', 'presentation':'ui',
-    'functional':'functional', 'logic':'functional', 'unit':'functional',
-    'integration':'integration', 'persistence':'integration',
-    'e2e':'end-to-end (e2e)', 'end-to-end':'end-to-end (e2e)',
-    'end to end':'end-to-end (e2e)', 'journey':'end-to-end (e2e)',
-    'regression':'regression', 'smoke':'regression',
-    'security':'security'
-  };
-  const rawCat = (raw.cat || raw.category || raw.level || 'functional')
-                   .toString().toLowerCase().trim();
-  const cat = CAT_MAP[rawCat] || 'functional';
+  // Whatever the file calls the type, matched to one this tool offers.
+  const cat = typeFromText(raw.cat || raw.category || raw.level || raw.type);
 
   // The requirements a case verifies become its tags, so a case can be
   // found by the rule it checks rather than only by its title.
@@ -2210,6 +2224,7 @@ function normaliseImportedCase(raw){
     date:     (raw.date || new Date().toISOString().split('T')[0]),
     ai:       false,
     exec:     raw.exec === 'automated' ? 'automated' : 'manual',
+    box:      boxFromText(raw.box || raw.approach),
     boardCol: status
   };
 }
@@ -2365,6 +2380,7 @@ function saveCase(){
     status:status,
     cat:document.getElementById('cLayer').value,
     exec:document.getElementById('cExec').value,
+    box:document.getElementById('cBox').value,
     desc:document.getElementById('cDescription').value.trim(),
     pre:document.getElementById('cPreconditions').value.trim(),
     steps:document.getElementById('cSteps').value.trim(),
@@ -2516,6 +2532,7 @@ function scopedCases(){
   if(scope==='approved') return cases.filter(c=>c.status==='approved');
   if(scope==='failed')   return cases.filter(c=>c.status==='failed');
   if(scope==='manual'||scope==='automated') return cases.filter(c=>(c.exec||'manual')===scope);
+  if(TEST_BOXES[scope]) return cases.filter(c=>c.box===scope);
   if(scope==='layer'){
     const l=document.getElementById('rLayer').value;
     return cases.filter(c=>c.cat===l);
@@ -2702,7 +2719,7 @@ function renderExec(){
     <h3>${esc(c.title)}</h3>
     <div class="exec-meta">
       ${priBadge(c.priority)}
-      ${c.cat?`<span class="badge b-func">${esc(c.cat)}</span>`:''}
+      ${c.cat?`<span class="badge b-func">${esc(typeName(c.cat))}</span>`:''}
       ${prior.result&&prior.result!=='pending'
         ? `<span class="run-result rr-${prior.result}">previously ${prior.result}</span>`:''}
     </div>
@@ -3013,7 +3030,7 @@ function renderTrash(){
             ${esc(c.title||'Untitled case')}
           </div>
           <div style="font-size:11px;color:var(--text-light);margin-top:2px">
-            ${ref}${esc(c.cat||'')} · deleted ${esc(when)}
+            ${ref}${esc(typeName(c.cat))} · deleted ${esc(when)}
           </div>
         </div>
         <button class="btn btn-outline" style="font-size:11px;padding:5px 10px"

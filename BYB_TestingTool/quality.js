@@ -212,7 +212,7 @@ function linkProjectChanged(){
   const {kind,id}=editLink, project=Number(val('lProj'))||null, el=document.getElementById('lRef');
   if(kind==='reqs'&&id===null&&(!el.value||el.value===autoReqRef)) el.value=autoReqRef=project?nextReqRef(project):'';
   const cases=store.cases.filter(c=>c.project===project);
-  document.getElementById('lCases').innerHTML=cases.map(c=>`<label data-text="${esc([caseRef(c),c.title,c.tags,c.cat,c.priority,c.status].join(' ').toLowerCase())}">
+  document.getElementById('lCases').innerHTML=cases.map(c=>`<label data-text="${esc([caseRef(c),c.title,c.tags,typeWords(c),c.priority,c.status].join(' ').toLowerCase())}">
       <input type="checkbox" value="${c.id}" ${id!==null&&(c[kind]||[]).includes(id)?'checked':''} onchange="countLinked()">
       <span class="k-ref">${esc(caseRef(c))}</span><span>${esc(c.title)}</span></label>`).join('')
     ||`<p class="q-sub">${project?'This project has no test cases yet.':'Choose a project to see its test cases.'}</p>`;
@@ -381,4 +381,62 @@ function printReport(){
   document.title=`${projName(run.project)} - ${run.name} - Test report`.replace(/[\\/:*?"<>|]+/g,'-');
   window.addEventListener('afterprint',()=>{ document.title=title; },{once:true});
   window.print();
+}
+
+// ── TRENDS ────────────────────────────────────────────────────────────
+/* One block per project, because a pass rate that mixes two projects says
+   nothing about either. Runs still in progress are left out: their untouched
+   cases would look like a sudden drop. */
+function renderTrends(){
+  const sel=document.getElementById('trendFilter'), old=sel.value, suites=[...new Set(store.runs.filter(inProject).map(r=>r.suite).filter(Boolean))].sort();
+  sel.innerHTML='<option value="">All runs</option><option value="manual">Manual runs</option><option value="automated">Automated runs</option>'
+    +suites.map(s=>`<option value="suite:${esc(s)}">Suite: ${esc(s)}</option>`).join('');
+  sel.value=old; if(sel.selectedIndex===-1) sel.value='';
+  const f=sel.value, wanted=r=>!f||(f.startsWith('suite:')?r.suite===f.slice(6):(r.kind==='automated'?'automated':'manual')===f);
+  const projects=store.projects.filter(p=>activeProject===null?store.runs.some(r=>r.project===p.id):p.id===activeProject);
+  document.getElementById('trendsBody').innerHTML=projects.map(p=>{
+    const all=store.runs.filter(r=>r.project===p.id&&wanted(r)).map(r=>{
+      const ids=r.caseIds||Object.keys(r.results||{}).map(Number), t=tally(ids.map(id=>({id})),id=>r.results?.[id]?.result);
+      return {r,t,total:ids.length,rate:percent(t.passed,ids.length)};
+    });
+    const done=all.filter(x=>x.total&&!x.t.pending), left=all.length-done.length;
+    return `<section class="tr">${activeProject===null?`<h2>${esc(p.name)}</h2>`:''}
+      <h3>Pass rate by run</h3>${trendChart(done.slice(-20))}
+      ${left?`<p class="q-sub">${count(left,'unfinished run')} left out.</p>`:''}
+      <h3>Tests that keep switching</h3>${switchers(p.id,all.map(x=>x.r))}</section>`;
+  }).join('')||`<div class="empty"><i class="fas fa-chart-line"></i><h3>No test runs yet</h3><p>Finish two or more test runs to see how your results change.</p></div>`;
+}
+function trendChart(runs){
+  if(runs.length<2) return `<p class="q-sub">${runs.length?'One finished run so far. Finish another to see a trend.':'No finished runs to show.'}</p>`;
+  const x=i=>i/(runs.length-1)*100, last=runs.at(-1), step=last.rate-runs.at(-2).rate;
+  const move=step>0?`up ${count(step,'point')} from`:step<0?`down ${count(-step,'point')} from`:'the same as';
+  return `<p class="tr-now"><b>${last.rate}%</b> in the latest run, ${move} the run before.</p>
+    <div class="tr-chart">
+      <div class="tr-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+      <div class="tr-plot">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="tr-grid" d="M0 0H100M0 50H100M0 100H100"/><polyline points="${runs.map((q,i)=>`${x(i)},${100-q.rate}`).join(' ')}"/></svg>
+        ${runs.map((q,i)=>{ const tip=`${q.r.name}, ${q.r.date||'no date'}: ${q.rate}%, ${q.t.passed} of ${q.total} passed`;
+          return `<button class="tr-dot${x(i)<30?' tip-r':x(i)>70?' tip-l':''}" style="left:${x(i)}%;top:${100-q.rate}%" aria-label="${esc(tip)}. Open report" data-tip="${esc(tip)}" onclick="openReport(${q.r.id})"></button>`;}).join('')}
+      </div>
+      <div class="tr-dates" aria-hidden="true"><span>${esc(runs[0].r.date||'')}</span><span>${esc(last.r.date||'')}</span></div>
+    </div>
+    <details class="tr-table"><summary>Show the numbers</summary><div class="q-scroll"><table><thead><tr><th>Run</th><th>Date</th><th>Build</th><th>Passed</th><th>Failed</th><th>Pass rate</th></tr></thead><tbody>${[...runs].reverse().map(q=>
+      `<tr><td>${esc(q.r.name)}</td><td>${esc(q.r.date||'')}</td><td>${esc(q.r.build||'')}</td><td>${q.t.passed} of ${q.total}</td><td>${q.t.failed}</td><td>${q.rate}%</td></tr>`).join('')}</tbody></table></div></details>`;
+}
+/* Pass, fail, fix, pass is a normal life for a test, so one change is not
+   reported. Two or more changes are. A change with no new build is the
+   strongest sign that the test, not the product, is unreliable. */
+function switchers(project,runs){
+  const rows=store.cases.filter(c=>c.project===project).map(c=>{
+    const seen=runs.map(r=>({r,v:r.results?.[c.id]?.result})).filter(x=>x.v==='passed'||x.v==='failed');
+    const turns=seen.filter((x,i)=>i&&x.v!==seen[i-1].v);
+    const same=seen.some((x,i)=>i&&x.v!==seen[i-1].v&&x.r.build&&x.r.build===seen[i-1].r.build);
+    return {c,seen,turns:turns.length,same};
+  }).filter(x=>x.turns>1).sort((a,b)=>b.same-a.same||b.turns-a.turns);
+  if(!rows.length) return '<p class="q-sub">None. A test appears here after its result changes at least twice, such as pass, fail, pass.</p>';
+  return `<div class="q-scroll"><table><thead><tr><th>ID</th><th>Test case</th><th>Results, oldest first</th><th>What to check</th></tr></thead><tbody>${rows.map(({c,seen,turns,same})=>`<tr>
+    <td><button class="q-name k-ref" onclick="openCaseModal(${c.id})">${esc(caseRef(c))}</button></td><td>${esc(c.title)}</td>
+    <td><div class="tr-hist">${seen.slice(-10).map(x=>`<span class="run-result rr-${x.v}" title="${esc(x.r.name)}">${x.v==='passed'?'Pass':'Fail'}</span>`).join('')}</div></td>
+    <td>${same?'Changed on the same build, so the test itself may be unreliable (flaky).':`Changed ${turns} times. The feature may keep breaking, or the test may be unreliable.`}</td></tr>`).join('')}</tbody></table></div>`;
 }
