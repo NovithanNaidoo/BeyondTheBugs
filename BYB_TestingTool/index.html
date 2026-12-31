@@ -118,8 +118,6 @@
 
   .nav-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 8px 10px; }
 
-  .sidebar-bottom { padding: 10px 10px 16px; }
-
   /* Bug back button */
   .bug-back {
     display: flex; align-items: center; gap: 9px;
@@ -128,7 +126,7 @@
     font-weight: 700; font-size: 12px; cursor: pointer;
     text-decoration: none; transition: all 0.2s;
     box-shadow: 0 0 14px rgba(34,197,94,0.35);
-    margin-top: 4px;
+    white-space: nowrap;
   }
   .bug-back:hover { background: var(--green-bright); transform: translateY(-1px); box-shadow: 0 0 22px rgba(34,197,94,0.5); }
   .bug-back-icon { font-size: 18px; line-height: 1; }
@@ -629,6 +627,7 @@
     .page-title { font-size: 14px; flex: 1; min-width: 0; }
     .page-title span, .page-title div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .topbar-right { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
+    .bug-back { margin-left: auto; }
 
     /* The header search duplicates the one on the Test Cases page */
     .search-wrap { display: none; }
@@ -737,15 +736,6 @@
     </div>
   </nav>
 
-  <div class="sidebar-bottom">
-    <!-- Relative, and without target="_blank". The absolute URL sent you
-         to the live site even when you were running a local copy, and the
-         new tab meant going back and forth built up a pile of tabs for
-         what is really one site. -->
-    <a href="../index.html" class="bug-back">
-      Back to Beyond the Bugs
-    </a>
-  </div>
 </aside>
 
 <!-- MAIN -->
@@ -773,9 +763,13 @@
         <i class="fas fa-search" style="color:var(--text-light);font-size:11px"></i>
         <input type="text" placeholder="Search test cases..." id="globalSearch" oninput="filterCases()">
       </div>
-      <button class="btn btn-green" onclick="openCaseModal()">
-        <i class="fas fa-plus"></i> New Test Case
-      </button>
+      <!-- Relative, and without target="_blank". The absolute URL sent you
+           to the live site even when you were running a local copy, and the
+           new tab meant going back and forth built up a pile of tabs for
+           what is really one site. -->
+      <a href="../index.html" class="bug-back">
+        Back to Beyond the Bugs
+      </a>
     </div>
   </div>
 
