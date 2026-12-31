@@ -1109,9 +1109,9 @@
   <div class="modal modal-lg">
     <div class="modal-hd"><h2 id="caseMT">New Test Case</h2><button class="modal-x" onclick="leaveModal('caseModal')">✕</button></div>
 
-    <div class="fg"><label class="fl">ID *</label><input class="fi" id="cId" placeholder="e.g. TC-06"></div>
+    <div class="fg"><label class="fl">ID *</label><input class="fi" id="cId" placeholder="Filled in when you choose a project"></div>
     <div class="fg"><label class="fl">Title *</label><input class="fi" id="cTitle" placeholder="Test case title"></div>
-    <div class="fg"><label class="fl">Project *</label><select class="fs" id="cProj"></select></div>
+    <div class="fg"><label class="fl">Project *</label><select class="fs" id="cProj" onchange="fillCaseId()"></select></div>
 
     <div class="fr">
       <div class="fg"><label class="fl">Layer</label>
@@ -1912,6 +1912,15 @@ function caseCardHTML(c){
     </div>`;
 }
 
+// Gives a new case its project's next ID. An ID typed by hand is kept.
+let autoCaseId='';
+function fillCaseId(){
+  const el=document.getElementById('cId'), typed=el.value.trim();
+  if(editCase||(typed&&typed!==autoCaseId)) return;
+  const project=parseInt(document.getElementById('cProj').value)||null;
+  el.value=autoCaseId=project?nextRef(project):'';
+}
+
 function openCaseModal(id){
   editCase=id||null;
 
@@ -1943,6 +1952,7 @@ function openCaseModal(id){
     document.getElementById('cPriority').value='medium';
     document.getElementById('cStatus').value='draft';
     document.getElementById('cDate').value=new Date().toISOString().split('T')[0];
+    fillCaseId();
   }
 
   document.getElementById('cExec').value=(editCase&&store.cases.find(x=>x.id===editCase)?.exec)||'manual';
@@ -2142,6 +2152,7 @@ function exportCases(){
 }
 
 function saveCase(){
+  fillCaseId();   // another tab may have used the number since the form opened
   const title=document.getElementById('cTitle').value.trim();
   const jsonId=document.getElementById('cId').value.trim();
 
@@ -2150,14 +2161,14 @@ function saveCase(){
     return;
   }
 
-  if(!jsonId){
-    toast('Test case ID is required','#dc2626');
-    return;
-  }
-
   const project=parseInt(document.getElementById('cProj').value)||null;
   if(!project){
     toast('Choose which project this case belongs to','#dc2626');
+    return;
+  }
+
+  if(!jsonId){
+    toast('Test case ID is required','#dc2626');
     return;
   }
 

@@ -355,11 +355,12 @@ function startQuickAdd(id){
   quickAddIn=id; renderKanban();
   document.getElementById('qaTitle')?.focus();
 }
-// Continues the project's own numbering: after TC-60 comes TC-61.
+// Continues the project's own numbering: after TC-60 comes TC-61. Cases in
+// the trash count too, so restoring one never brings back a duplicate ID.
 function nextRef(project){
   let best=null;
-  store.cases.filter(c=>c.project===project).forEach(c=>{
-    const m=/^(.*?)(\d+)$/.exec(c.jsonId||'');
+  [...store.cases,...(store.trash||[])].filter(c=>c.project===project).forEach(c=>{
+    const m=/^(.*?)(\d+)$/.exec(c.jsonId||c.externalId||'');
     if(m&&(!best||Number(m[2])>best.n)) best={pre:m[1],n:Number(m[2]),w:m[2].length};
   });
   return best?best.pre+String(best.n+1).padStart(best.w,'0'):'TC-01';
