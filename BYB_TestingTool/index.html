@@ -378,6 +378,24 @@
   .proj-tab.active { color: var(--green); border-bottom-color: var(--green); font-weight: 600; }
   .proj-tab span { font-size: 11px; background: var(--bg); border-radius: 20px; padding: 1px 7px; margin-left: 4px; }
 
+  /* ── PROJECT SWITCHER (Test Cases page) ── */
+  .case-switch { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+  .case-switch button {
+    display: inline-flex; align-items: center; gap: 8px; max-width: 260px;
+    background: var(--white); border: 1px solid var(--border); border-radius: 20px;
+    padding: 7px 14px; cursor: pointer;
+    font: 500 12px 'Inter', sans-serif; color: var(--text-mid);
+    transition: color .15s, border-color .15s, background .15s;
+  }
+  .case-switch button b { font-weight: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .case-switch button span { font-size: 11px; opacity: .8; }
+  .case-switch button:hover { color: var(--text); border-color: var(--green); }
+  .case-switch button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .case-switch button.active { background: #15803d; border-color: #15803d; color: #fff; font-weight: 600; }
+  .case-group { grid-column: 1/-1; display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 600; }
+  .case-group:not(:first-child) { margin-top: 10px; }
+  .case-group span { font-size: 12px; font-weight: 400; color: var(--text-light); }
+
   /* ── BUG SHEET ── */
   .sheet-wrap { overflow-x: auto; }
   .sheet { width: max-content; min-width: 100%; }
@@ -806,7 +824,7 @@
       <div class="section">
         <div class="section-hd">
           <div>
-            <div class="section-title">Test Cases</div>
+            <div class="section-title" id="caseHeading">Test Cases</div>
             <div class="section-sub" id="caseCount">0 test cases</div>
           </div>
           <div style="display:flex;gap:8px">
@@ -820,16 +838,17 @@
               <i class="fas fa-file-import"></i> Import
             </button>
             <button class="btn btn-outline" onclick="exportCases()"
-                    title="Save the current test cases to a JSON file">
+                    id="exportCasesBtn" title="Save test cases to a JSON file">
               <i class="fas fa-file-export"></i> Export
             </button>
             <button class="btn btn-ghost" style="color:var(--red)" onclick="deleteAllCases()"
-                    title="Move every test case to the trash">
+                    id="deleteCasesBtn" title="Move test cases to the trash">
               <i class="fas fa-trash"></i> Delete all
             </button>
             <button class="btn btn-green" onclick="openCaseModal()"><i class="fas fa-plus"></i> New Test Case</button>
           </div>
         </div>
+        <div class="case-switch" id="caseSwitch" role="group" aria-label="Show test cases for" style="display:none"></div>
         <div class="cases-toolbar">
           <div class="cases-search">
             <i class="fas fa-search" style="color:var(--text-light);font-size:11px"></i>
@@ -1386,6 +1405,45 @@ let activeProject=null, importProject=null;
 
 function inProject(item){ return activeProject===null || item.project===activeProject; }
 
+// ── PROJECT SWITCHER (Test Cases page) ──
+// The Test Cases page in the side menu shows one project at a time. It sets
+// activeProject like a project's own page does, so new cases, Import, Export
+// and Delete all follow the project on screen. casesMenu is true only while
+// that page is open from the menu.
+let casesMenu=false;
+const CASES_PROJECT='byb-cases-project';
+const isOrphan=c=>!store.projects.some(p=>p.id===c.project);
+
+function startingCasesProject(){
+  let saved=null;
+  try{ saved=localStorage.getItem(CASES_PROJECT); }catch(e){}
+  if(saved==='all') return null;
+  const ps=store.projects;
+  return (ps.find(p=>String(p.id)===saved)||ps.find(p=>store.cases.some(c=>c.project===p.id))||ps[0])?.id??null;
+}
+
+function switchCasesProject(id){
+  activeProject=id;
+  try{ localStorage.setItem(CASES_PROJECT,id===null?'all':String(id)); }catch(e){}
+  renderCases();
+  applyBackground();
+  document.querySelector('#caseSwitch .active')?.focus({preventScroll:true});
+}
+
+function renderCaseSwitch(){
+  // The project may have been deleted in another tab.
+  if(casesMenu&&activeProject!==null&&!store.projects.some(p=>p.id===activeProject)) activeProject=startingCasesProject();
+  const el=document.getElementById('caseSwitch'), show=casesMenu&&store.projects.length>0;
+  el.style.display=show?'':'none';
+  const pill=(id,name,n)=>`<button class="${id===activeProject?'active':''}" aria-pressed="${id===activeProject}" title="${esc(name)}" onclick="switchCasesProject(${id})"><b>${esc(name)}</b><span>${n}</span></button>`;
+  el.innerHTML=show?pill(null,'All projects',store.cases.length)+
+    store.projects.map(p=>pill(p.id,p.name,store.cases.filter(c=>c.project===p.id).length)).join(''):'';
+  const where=activeProject===null?'every project':projName(activeProject);
+  document.getElementById('caseHeading').textContent=casesMenu&&activeProject!==null?projName(activeProject):'Test Cases';
+  document.getElementById('exportCasesBtn').title=`Save the test cases from ${where} to a JSON file`;
+  document.getElementById('deleteCasesBtn').title=`Move the test cases from ${where} to the trash`;
+}
+
 /* Cases saved before they recorded a project counted towards none, which
    is why a project could show 0 test cases while its runs held dozens.
    The runs know the answer: a case executed only in one project's runs
@@ -1425,8 +1483,8 @@ function openProject(id,page='testcases'){
 function renderProjectBar(page){
   const bar=document.getElementById('projectBar');
   const p=store.projects.find(x=>x.id===activeProject);
-  bar.style.display=p?'block':'none';
-  if(!p){bar.innerHTML='';return;}
+  bar.style.display=p&&!casesMenu?'block':'none';
+  if(!p||casesMenu){bar.innerHTML='';return;}
   bar.innerHTML=`
     <button class="proj-back" onclick="goTo('projects',document.getElementById('nav-projects'))"><i class="fas fa-arrow-left"></i> All projects</button>
     <div class="proj-name">${esc(p.name)}</div>
@@ -1690,6 +1748,8 @@ function closeNav(){
 function goTo(page, navEl, keepProject=false){
   closeNav();                 // picking a page dismisses the drawer
   if(!keepProject && activeProject!==null){ activeProject=null; closeExec(); }
+  casesMenu=page==='testcases'&&!keepProject;
+  if(casesMenu) activeProject=startingCasesProject();
   renderProjectBar(page);
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+page)?.classList.add('active');
@@ -1873,23 +1933,31 @@ function caseMatchesQuery(c, q){
   return q.split(/\s+/).filter(Boolean).every(word => haystack.includes(word));
 }
 
-function renderCases(){
-  const f=getCaseFilter();
-  let cases=[...store.cases].filter(c=>{
-    if(!inProject(c))return false;
-    if(!caseMatchesQuery(c, f.q))return false;
-    if(f.status&&c.status!==f.status)return false;
-    if(f.priority&&c.priority!==f.priority)return false;
-    if(f.cat&&c.cat!==f.cat)return false;
-    return true;
-  });
-  document.getElementById('caseCount').textContent=`${cases.length} test case${cases.length!==1?'s':''}`;
-  document.getElementById('casesGrid').innerHTML=cases.length
-    ? cases.map(c=>caseCardHTML(c)).join('')
-    : `<div style="grid-column:1/-1"><div class="empty"><i class="fas fa-flask"></i><h3>No test cases</h3><p>Create your first test case to get started.</p></div></div>`;
+function caseMatchesFilter(c, f){
+  return caseMatchesQuery(c, f.q)
+    && (!f.status||c.status===f.status)
+    && (!f.priority||c.priority===f.priority)
+    && (!f.cat||c.cat===f.cat);
 }
 
-function caseCardHTML(c){
+function renderCases(){
+  renderCaseSwitch();
+  const f=getCaseFilter();
+  const cases=store.cases.filter(c=>inProject(c)&&caseMatchesFilter(c,f));
+  const total=store.cases.filter(inProject).length;
+  document.getElementById('caseCount').textContent=(cases.length<total?`${cases.length} of `:'')+`${total} test case${total!==1?'s':''}`;
+
+  // Looking at every project at once: one group per project.
+  const group=(name,list)=>list.length?`<div class="case-group">${esc(name)}<span>${list.length}</span></div>`+list.map(c=>caseCardHTML(c,false)).join(''):'';
+  document.getElementById('casesGrid').innerHTML=!cases.length
+    ? `<div style="grid-column:1/-1"><div class="empty"><i class="fas fa-flask"></i>${total
+        ?'<h3>No matching test cases</h3><p>Change the search or filters to see more.</p>'
+        :'<h3>No test cases</h3><p>Create your first test case to get started.</p>'}</div></div>`
+    : activeProject!==null ? cases.map(c=>caseCardHTML(c)).join('')
+    : store.projects.map(p=>group(p.name,cases.filter(c=>c.project===p.id))).join('')+group('No project',cases.filter(isOrphan));
+}
+
+function caseCardHTML(c,showProject=true){
   return `
     <div class="case-card" onclick="openCaseModal(${c.id})">
       <div class="case-card-actions">
@@ -1903,7 +1971,7 @@ function caseCardHTML(c){
         ${priBadge(c.priority)}
         ${statBadge(c.status)}
         ${c.cat?`<span class="badge b-func">${c.cat}</span>`:''}
-        ${activeProject===null&&c.project?`<span class="badge b-ready">${esc(projName(c.project))}</span>`:''}
+        ${showProject&&activeProject===null&&c.project?`<span class="badge b-ready">${esc(projName(c.project))}</span>`:''}
       </div>
       <div class="case-card-footer">
         <span>${(c.steps||'').split('\n').filter(Boolean).length} step${(c.steps||'').split('\n').filter(Boolean).length!==1?'s':''}</span>
@@ -2142,7 +2210,8 @@ function exportCases(){
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement('a');
   a.href = url;
-  a.download = `test-cases-${new Date().toISOString().split('T')[0]}.json`;
+  const slug = activeProject===null ? '' : projName(activeProject).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');
+  a.download = `test-cases-${slug?slug+'-':''}${new Date().toISOString().split('T')[0]}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -2219,7 +2288,9 @@ function saveCase(){
   editCase=null;
   saveStore();
   closeModal('caseModal');
-  renderCases();
+  // Saved into a different project: show that one, so the case stays in view.
+  if(casesMenu&&activeProject!==null&&project!==activeProject) switchCasesProject(project);
+  else renderCases();
   renderDash();
 
   if(typeof renderBoards==='function')renderBoards();
@@ -2894,14 +2965,25 @@ function emptyTrash(){
   toast(`Permanently deleted ${n} test case${n===1?'':'s'}`,'#ef4444');
 }
 
-/* Move every case currently shown to the trash. Reversible, so it asks
-   once rather than twice - the trash is the safety net. */
+/* Move every case in the project on screen to the trash, or in every
+   project when all are shown. Reversible, so it asks once rather than
+   twice - the trash is the safety net. The question says exactly what
+   goes, including cases a search or filter is hiding. */
 function deleteAllCases(){
   const cases = store.cases.filter(inProject);
   if(cases.length === 0){ toast('There are no test cases to delete','#6b7280'); return; }
 
+  const f = getCaseFilter();
+  const hidden = cases.filter(c=>!caseMatchesFilter(c,f)).length;
+  const orphans = cases.filter(isOrphan).length;
+  const split = activeProject!==null ? '' : [
+    ...store.projects.map(p=>[p.name,cases.filter(c=>c.project===p.id).length]), ['No project',orphans]
+  ].filter(([,n])=>n).map(([name,n])=>`${name}: ${n}`).join('\n')+'\n\n';
+
   if(!confirm(
-    `Move all ${cases.length} test case${cases.length===1?'':'s'}${activeProject===null?' from every project':' in '+projName(activeProject)} to the trash?\n\n` +
+    `Move all ${cases.length} test case${cases.length===1?'':'s'}${activeProject===null?' from EVERY project':' in '+projName(activeProject)} to the trash?\n\n` +
+    split +
+    (hidden ? `This includes ${hidden} that your search or filters are hiding right now.\n\n` : '') +
     `They can be restored from Trash afterwards.`
   )) return;
 
