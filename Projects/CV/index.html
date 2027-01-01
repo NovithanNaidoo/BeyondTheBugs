@@ -512,6 +512,55 @@
 
             a { color: #000; text-decoration: none; }
         }
+
+        /* Phones and small tablets. "screen" keeps these rules out of
+           printing, so the printed CV stays the same from any device. */
+        @media screen and (max-width: 850px) {
+            .cv-header { padding: 32px 20px; }
+            .cv-header .name {
+                font-size: clamp(26px, 8vw, 38px);
+                letter-spacing: 4px;
+                line-height: 1.25;
+            }
+            .degree-line { margin-bottom: 20px; }
+            .degree-text { font-size: 13px; }
+            .degree-line .line { width: 50px; }
+
+            .contact-row { flex-direction: column; gap: 14px; }
+            .contact-block { width: 100%; font-size: 15px; }
+            .contact-block .icon { margin-bottom: 2px; }
+            .divider { width: 60px; height: 1px; }
+
+            /* One column: the sidebar sits above the work experience.
+               minmax(0, 1fr) lets the column shrink to the screen. */
+            .main-content { grid-template-columns: minmax(0, 1fr); }
+            .sidebar { padding: 32px 20px 8px; }
+            .right-content { padding: 32px 20px 0; }
+            .full-width { padding: 0 20px 24px; }
+            .full-width .section-title {
+                margin-left: 0;
+                margin-right: 0;
+                padding-left: 0;
+                padding-right: 0;
+            }
+
+            .job, .education-item {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 8px;
+            }
+
+            .links-row { flex-direction: column; gap: 16px; }
+            .link-column { width: 100%; }
+
+            /* Larger text, so nobody has to zoom in to read it. */
+            .section-title { font-size: 15px; }
+            .about-text { font-size: 15px; text-align: left; }
+            .list-item, .hobby-item, .job-description { font-size: 15px; }
+            .job-company, .education-institution { font-size: 16px; }
+            .job-title, .education-degree { font-size: 14px; }
+            .job-date, .software-name, .skill-tag { font-size: 13px; }
+            .job-date { color: #6b7778; }
+        }
     </style>
 </head>
 <body>

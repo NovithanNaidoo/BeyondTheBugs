@@ -164,6 +164,26 @@
                 margin: 0;
             }
         }
+
+        /* Phones and small tablets. "screen" keeps these rules out of
+           printing, so the printed letter stays the same from any device. */
+        @media screen and (max-width: 768px) {
+            .container { margin: 0 auto; }
+            .header { padding: 30px 20px; }
+            .name {
+                font-size: clamp(26px, 8vw, 36px);
+                letter-spacing: 4px;
+                line-height: 1.25;
+            }
+            .contact-info { font-size: 14px; letter-spacing: 0.5px; }
+            .contact-info span { display: block; margin: 6px 0; }
+
+            .content { padding: 30px 20px; }
+            .date, .recipient, .closing { font-size: 15px; }
+            .salutation { font-size: 16px; }
+            .body-text { font-size: 15px; line-height: 1.7; text-align: left; }
+            .signature-title { font-size: 14px; }
+        }
     </style>
 </head>
 <body>

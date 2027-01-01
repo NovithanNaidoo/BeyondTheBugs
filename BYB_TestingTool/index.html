@@ -719,13 +719,23 @@
 <body class="signed-out">
 
 <!-- SIGN-IN: the only thing shown until signin.js opens the tool -->
+<script>
+// A refresh keeps you signed in. Opening the tool any other way asks again, so
+// a sign-in left over in this tab is thrown away before anything can use it.
+(function(){
+  const kept=Object.keys(sessionStorage).filter(k=>k.startsWith('sb-'));
+  if(performance.getEntriesByType('navigation')[0]?.type!=='reload') kept.forEach(k=>sessionStorage.removeItem(k));
+  else if(kept.length) document.body.classList.add('resuming');
+})();
+</script>
 <div class="gate">
-  <form onsubmit="submitSignIn(event)">
+  <form id="gateForm" onsubmit="submitSignIn(event)">
     <h1>BeyondTheBugs</h1>
     <p>Sign in to open the testing tool.</p>
     <p id="gateMsg" role="alert"></p>
     <div class="fg"><label class="fl" for="gateEmail">Email</label><input class="fi" type="email" id="gateEmail" autocomplete="username" required></div>
-    <div class="fg"><label class="fl" for="gatePass">Password</label><input class="fi" type="password" id="gatePass" autocomplete="current-password" required></div>
+    <div class="fg"><label class="fl" for="gatePass">Password</label><div class="gate-pass"><input class="fi" type="password" id="gatePass" autocomplete="current-password" required>
+      <button type="button" id="gateEye" aria-label="Show password" title="Show password" onclick="showPassword(document.getElementById('gatePass').type==='password')"><i class="fas fa-eye" aria-hidden="true"></i></button></div></div>
     <button class="btn btn-green" id="gateButton">Sign in</button>
     <a href="../index.html">Back to Beyond the Bugs</a>
   </form>
@@ -1735,8 +1745,8 @@ function cloudConfigured(){
 function initCloud(){
   if(!cloudConfigured()) return false;
   try{
-    // Not remembered between visits, so the tool asks for sign-in every time.
-    db = window.supabase.createClient(CLOUD.url, CLOUD.key, {auth:{persistSession:false}});
+    // Kept for this tab only, so a refresh does not sign you out.
+    db = window.supabase.createClient(CLOUD.url, CLOUD.key, {auth:{storage:sessionStorage}});
     return true;
   }catch(e){
     console.warn('Cloud sync unavailable:', e);

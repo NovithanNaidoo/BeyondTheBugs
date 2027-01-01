@@ -2,6 +2,9 @@
    !important so the print styles for reports cannot bring it back. */
 .gate { display: none; position: fixed; inset: 0; z-index: 900; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; background: linear-gradient(160deg, #f0fdf4, #dcfce7); }
 body.signed-out .gate { display: flex; }
+/* A refresh, while the sign-in is picked up again */
+body.resuming .gate form { display: none; }
+body.resuming .gate::after { content: 'Opening the testing tool…'; font-size: 13px; color: var(--text-mid); }
 body.signed-out :is(.sidebar, .main, .overlay, .nav-overlay, .toast-wrap) { display: none !important; }
 .gate form { width: 100%; max-width: 370px; margin: auto; background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 28px; box-shadow: var(--shadow-md); }
 .gate h1 { font-size: 20px; margin-bottom: 4px; }
@@ -9,5 +12,11 @@ body.signed-out :is(.sidebar, .main, .overlay, .nav-overlay, .toast-wrap) { disp
 .gate #gateMsg { color: #b91c1c; margin: 0 0 12px; }
 .gate #gateMsg:empty { display: none; }
 .gate .btn { width: 100%; justify-content: center; padding: 11px; font-size: 13px; }
+.gate .btn:disabled { opacity: .6; cursor: not-allowed; }
+.gate-pass { position: relative; }
+.gate-pass .fi { width: 100%; padding-right: 44px; }
+.gate-pass .fi::-ms-reveal { display: none; }   /* Edge draws its own eye as well */
+.gate-pass button { position: absolute; right: 0; top: 0; width: 42px; height: 100%; border: none; background: none; color: var(--text-mid); cursor: pointer; border-radius: 8px; }
+.gate-pass button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
 .gate a { display: block; text-align: center; margin-top: 16px; font-size: 12px; color: var(--text-mid); }
 @media (max-width: 720px) { .gate .fi { font-size: 16px; } }

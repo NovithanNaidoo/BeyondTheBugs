@@ -2,8 +2,9 @@
    SIGN-IN
 
    Nothing is shown or loaded until someone signs in, and the tool asks
-   every time it is opened: the sign-in is kept in this page's memory only
-   (persistSession:false in initCloud), so closing or reloading ends it.
+   every time it is opened. Only a refresh keeps you signed in: the sign-in
+   is stored for the one tab, and the small script above the sign-in form in
+   index.html throws it away unless the page was refreshed.
 
    This screen only hides the tool. What protects the saved data is the
    database's own rules, set by running lock-testing-tool.sql in Supabase.
@@ -16,11 +17,59 @@ let signedInUser=null, toolStarted=false;
 
 function showGate(message=''){
   document.body.classList.add('signed-out');
+  document.body.classList.remove('resuming');
   document.getElementById('gateMsg').textContent=message;
   document.getElementById(document.getElementById('gateEmail').value?'gatePass':'gateEmail').focus();
 }
 
-function startSignIn(){
+// ── PASSWORD BOX ──────────────────────────────────────────────────────
+function showPassword(show){
+  const eye=document.getElementById('gateEye'), label=show?'Hide password':'Show password';
+  document.getElementById('gatePass').type=show?'text':'password';
+  eye.title=label; eye.setAttribute('aria-label',label);
+  eye.firstElementChild.className=`fas fa-eye${show?'-slash':''}`;
+}
+// No copying, cutting, pasting or dragging text in the sign-in boxes. A
+// browser's saved password still fills in, because that is not a paste.
+['copy','cut','paste','drop'].forEach(type=>
+  document.getElementById('gateForm').addEventListener(type,e=>e.preventDefault()));
+
+// ── LOCK AFTER TOO MANY TRIES ─────────────────────────────────────────
+// Kept in this browser, so a refresh or a second tab does not clear it. It
+// cannot stop someone who uses another browser or calls Supabase directly.
+const MAX_TRIES=5, LOCK_MS=5*60*1000, TRIES='byb-signin-tries';
+let lockTimer=null;
+function tries(){
+  let t=null;
+  try{ t=JSON.parse(localStorage.getItem(TRIES)); }catch(e){}
+  // A finished lock starts a fresh count. So does one too far ahead, which
+  // only happens when the computer's clock was changed.
+  return !t||(t.until&&(t.until<=Date.now()||t.until>Date.now()+LOCK_MS))?{count:0}:t;
+}
+function failedTry(){
+  const t={count:tries().count+1};
+  if(t.count>=MAX_TRIES) t.until=Date.now()+LOCK_MS;
+  localStorage.setItem(TRIES,JSON.stringify(t));
+  const left=MAX_TRIES-t.count;
+  if(left>0) showGate(`Invalid username or password. ${left} ${left===1?'try':'tries'} left.`);
+}
+// Keeps the button in step with the lock, and counts down while it lasts.
+function updateLock(){
+  const button=document.getElementById('gateButton'), until=tries().until;
+  clearTimeout(lockTimer);
+  if(!until){
+    if(lockTimer) document.getElementById('gateMsg').textContent='';
+    lockTimer=null; button.disabled=false; button.textContent='Sign in';
+    return;
+  }
+  if(!lockTimer) showGate('Invalid username or password. Too many tries, so sign-in is locked for 5 minutes.');
+  const s=Math.ceil((until-Date.now())/1000);
+  button.disabled=true; button.textContent=`Try again in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  lockTimer=setTimeout(updateLock,1000);
+}
+window.addEventListener('storage',e=>{ if(e.key===TRIES&&document.body.classList.contains('signed-out')) updateLock(); });
+
+async function startSignIn(){
   if(!initCloud()) return showGate('Could not reach the sign-in service. Check your connection and reload the page.');
   db.auth.onAuthStateChange(event=>{
     if(event!=='SIGNED_OUT'||!signedInUser) return;
@@ -28,23 +77,34 @@ function startSignIn(){
     signedInUser=null;
     showGate('Your session ended. Sign in again to carry on where you were.');
   });
+  if(document.body.classList.contains('resuming')){
+    try{
+      const {data}=await db.auth.getSession();
+      if(data.session) return await enter(data.session.user);
+    }catch(e){ console.warn('Could not pick up the sign-in:', e); }
+  }
   showGate();
+  updateLock();
 }
 
 async function submitSignIn(e){
   e.preventDefault();
   if(!db) return location.reload();
+  if(tries().until) return updateLock();
   const button=document.getElementById('gateButton'), pass=document.getElementById('gatePass');
   button.disabled=true; button.textContent='Signing in…';
   document.getElementById('gateMsg').textContent='';
+  showPassword(false);
   try{
     const {data,error}=await db.auth.signInWithPassword({email:val('gateEmail').trim(),password:pass.value});
-    if(error) return showGate(error.status===400
-      ?'That email and password do not match an account.'
-      :error.status===429?'Too many tries. Wait a few minutes, then try again.'
+    // Only answered this way when the password was right.
+    if(error?.code==='email_not_confirmed') return showGate('This account is not confirmed yet. Confirm it in Supabase, then sign in.');
+    if(error?.status===400) return failedTry();
+    if(error) return showGate(error.status===429?'Too many tries. Wait a few minutes, then try again.'
       :'Could not sign in. Check your connection and try again.');
+    localStorage.removeItem(TRIES);
     await enter(data.user);
-  }finally{ button.disabled=false; button.textContent='Sign in'; }
+  }finally{ updateLock(); }
 }
 
 async function enter(user){
@@ -62,7 +122,7 @@ async function enter(user){
   }
   signedInUser=user;
   document.getElementById('gatePass').value='';
-  document.body.classList.remove('signed-out');
+  document.body.classList.remove('signed-out','resuming');
   if(toolStarted) return retryCloud();
   toolStarted=true;
   setCloudBadge(cloudReady&&!localStorage.getItem(UNSYNCED)?'saved':'error');
