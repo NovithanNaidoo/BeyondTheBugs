@@ -94,6 +94,48 @@
                 margin-top: auto;
             }
         }
+
+        /* Information button and pop-up, used by the BeyondTheStay card. */
+        .title-with-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: .5rem;
+        }
+        .title-with-info .card-title { margin-bottom: 0; }
+        .info-btn {
+            flex: none;
+            width: 40px;
+            height: 40px;
+            margin: -6px -6px -6px 0;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: #0d6efd;
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+        .info-btn:hover { background: rgba(13, 110, 253, .12); }
+        .info-btn:focus-visible { outline: 3px solid #0d6efd; outline-offset: 1px; }
+        .info-modal .modal-content {
+            background: #0d1420;
+            color: #dbe4ee;
+            border: 1px solid rgba(57, 255, 20, .5);
+        }
+        .info-modal .modal-header,
+        .info-modal .modal-footer { border-color: rgba(255, 255, 255, .12); }
+        .info-modal h3 {
+            margin: 1.25rem 0 .35rem;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #39ff14;
+        }
+        .info-modal h3:first-child { margin-top: 0; }
+        .info-modal p { margin-bottom: 0; }
+        .info-modal ul { margin: .35rem 0 0; padding-left: 1.2rem; }
+        .info-modal li + li { margin-top: .35rem; }
     </style>
 </head>
 <body class="page-terminal">
@@ -268,7 +310,12 @@
             <div class="card project-card">
                 <img src="Projects/images/BeyondTheStay.png" class="project-image" style="object-position: left center;" alt="BeyondTheStay">
                 <div class="card-body">
-                    <h5 class="card-title">BeyondTheStay</h5>
+                    <div class="title-with-info">
+                        <h5 class="card-title">BeyondTheStay</h5>
+                        <button type="button" class="info-btn" data-bs-toggle="modal" data-bs-target="#beyondTheStayInfo" aria-label="About BeyondTheStay" title="About this project">
+                            <i class="fas fa-circle-info" aria-hidden="true"></i>
+                        </button>
+                    </div>
                     <p class="card-text">
                         A student accommodation booking site designed to hold the deposit until the student has moved in and confirmed the place matches the advert.
                     </p>
@@ -309,6 +356,48 @@
 
     </div>
 </div>
+
+    <!-- BeyondTheStay information pop-up. Kept outside the card, because the
+         card moves on hover and would drag the pop-up with it. -->
+    <div class="modal fade info-modal" id="beyondTheStayInfo" tabindex="-1" aria-labelledby="beyondTheStayInfoTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="beyondTheStayInfoTitle">About BeyondTheStay</h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h3>What it is</h3>
+                    <p>A booking website for student accommodation in South Africa. Students can search for a room, request it and follow the booking from start to finish.</p>
+
+                    <h3>What it solves</h3>
+                    <ul>
+                        <li><strong>Lost deposits.</strong> Some students pay for a room that does not exist, or that looks nothing like the photos. Here, the deposit is held until the student has moved in and confirmed that the room matches the advert.</li>
+                        <li><strong>Waiting without an answer.</strong> Landlords get a 12-hour deadline to answer a booking request, to keep the wait short.</li>
+                        <li><strong>Not knowing what to trust.</strong> Each home is clearly marked as verified or not yet verified.</li>
+                    </ul>
+
+                    <h3>What makes it different</h3>
+                    <p>Many student accommodation sites help you find a room, then leave the deposit between you and the landlord. Some booking sites hold the first payment for a day or two after move-in, then pay the landlord automatically. BeyondTheStay is built around the deposit itself:</p>
+                    <ul>
+                        <li><strong>The student decides.</strong> The deposit is released when the student confirms the room, not when a timer runs out. An admin can step in if something goes wrong.</li>
+                        <li><strong>The steps cannot be skipped.</strong> A booking cannot move to "checked in" unless a deposit is being held.</li>
+                        <li><strong>There is a record.</strong> The system logs who released each deposit, and when.</li>
+                    </ul>
+                    <p class="mt-2">This is a demonstration project, so payments are in test mode and no real money moves.</p>
+
+                    <h3>A problem I had, and how I fixed it</h3>
+                    <p>A booking could be marked as "checked in" even though no deposit had been paid. The student was then told that their money had gone to the landlord. I fixed it by making every booking follow set steps in order, and by checking the booking and the deposit together before showing a message about the money.</p>
+
+                    <h3>Why I built it</h3>
+                    <p>It started as an IT group project at university, with three other students. We planned the database, the booking steps and the way deposits are held as a team, and I kept building on that work.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <footer class="site-footer">
         <div class="container">
