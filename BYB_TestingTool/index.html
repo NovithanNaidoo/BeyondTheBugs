@@ -715,6 +715,8 @@
 <link rel="stylesheet" href="board.css">
 <link rel="stylesheet" href="quality.css">
 <link rel="stylesheet" href="signin.css">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 </head>
 <body class="signed-out">
 
@@ -728,7 +730,7 @@
   else if(kept.length) document.body.classList.add('resuming');
 })();
 </script>
-<div class="gate">
+<div class="gate" data-matrix>
   <form id="gateForm" onsubmit="submitSignIn(event)">
     <h1>BeyondTheBugs</h1>
     <p>Sign in to open the testing tool.</p>
@@ -825,6 +827,10 @@
         <i class="fas fa-search" style="color:var(--text-light);font-size:11px"></i>
         <input type="text" placeholder="Search test cases..." id="globalSearch" oninput="filterCases()">
       </div>
+      <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()"
+              aria-label="Switch to the dark theme" title="Switch to the dark theme">
+        <i class="fas fa-moon" aria-hidden="true"></i>
+      </button>
       <button type="button" class="about-btn" id="aboutBtn" onclick="openAbout()"
               aria-haspopup="dialog" aria-label="About this tool" title="About this tool">
         <i class="fas fa-circle-info" aria-hidden="true"></i>
@@ -1070,7 +1076,7 @@
             <button class="btn" style="background:var(--green);color:#fff" onclick="execMark('passed')">
               <i class="fas fa-check"></i> Pass
             </button>
-            <button class="btn" style="background:var(--red);color:#fff" onclick="execMark('failed')">
+            <button class="btn mark-failed" style="background:var(--red);color:#fff" onclick="execMark('failed')">
               <i class="fas fa-times"></i> Fail
             </button>
             <button class="btn btn-outline" onclick="execMark('blocked')">
@@ -1237,6 +1243,7 @@
         <li><strong>Trends</strong> that show the pass rate over time, and the tests that keep switching between pass and fail.</li>
         <li><strong>Boards</strong> with lists, labels, due dates, checklists, comments, and table and calendar views.</li>
         <li><strong>Automation rules,</strong> such as raising a defect when a test fails.</li>
+        <li><strong>A dark theme</strong> that is easier on the eyes, next to the normal one.</li>
         <li><strong>Sign-in</strong> with an email and password each time the tool is opened.</li>
         <li><strong>Import and export</strong> of test cases, and a Trash to restore deleted ones.</li>
       </ul>
@@ -1508,6 +1515,8 @@
 <!-- The list of test types, which also fills their menus as it loads. -->
 <script src="types.js"></script>
 <!-- Sign-in. Opens the tool by calling openTool at the end of this page. -->
+<!-- The Home page's falling characters, behind the sign-in form only. -->
+<script src="../matrix.js"></script>
 <script src="signin.js"></script>
 <script>
 // ── MATRIX RAIN ──
@@ -1523,7 +1532,7 @@
     drops = Array(cols).fill(1);
   }
   function draw(){
-    ctx.fillStyle='rgba(240,253,244,0.045)';
+    ctx.fillStyle=isDark()?'rgba(12,19,15,0.045)':'rgba(240,253,244,0.045)';
     ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#16a34a';
     ctx.font='13px monospace';
@@ -2594,9 +2603,9 @@ function renderRuns(){
       </td>
       <td>${runStatBadge(r.status)}</td>
       <td>${done} / ${total}</td>
-      <td style="color:#16a34a;font-weight:600">${passed}</td>
-      <td style="color:#dc2626;font-weight:600">${failed}</td>
-      <td style="color:#a16207;font-weight:600">${blocked}</td>
+      <td class="q-passed" style="font-weight:600">${passed}</td>
+      <td class="q-failed" style="font-weight:600">${failed}</td>
+      <td class="q-blocked" style="font-weight:600">${blocked}</td>
       <td style="display:flex;gap:4px">
         <button class="btn btn-ghost" style="font-size:11px" title="View report"
           onclick="openReport(${r.id})"><i class="fas fa-file-lines"></i> Report</button>

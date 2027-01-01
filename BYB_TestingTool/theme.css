@@ -1,0 +1,102 @@
+/* ══════════════════════════════════════════════════════════════════════
+   DARK THEME
+
+   Switched on by data-theme="dark" on <html> (see theme.js). Most of the
+   tool takes its colours from the variables in index.html, so this changes
+   those and then corrects the few places with a colour of their own.
+
+   Screen only, so a printed report always comes out on white.
+   Loaded last, after every other stylesheet.
+   ══════════════════════════════════════════════════════════════════════ */
+@media screen {
+  [data-theme=dark] {
+    color-scheme: dark;              /* date pickers, menus and scrollbars */
+    --green: #16a34a;
+    --green-dark: #86efac;
+    --green-bg: #12301e;
+    --green-border: #24593a;
+    --green-muted: #173a25;
+    --sidebar-bg: #08110b;
+    --text: #e3e9e5;
+    --text-mid: #a9b5ad;
+    --text-light: #93a098;
+    --bg: #111a15;
+    --white: #19231d;                /* the surface of cards, tables and windows */
+    --border: #2e3b33;
+    --red: #f87171;
+    --orange: #fb923c;
+    --blue: #60a5fa;
+    --purple: #a78bfa;
+    --shadow: 0 1px 3px rgba(0,0,0,.4);
+    --shadow-md: 0 4px 16px rgba(0,0,0,.5);
+  }
+
+  [data-theme=dark] body {
+    background-color: #0c130f;
+    background-image:
+      radial-gradient(60% 45% at 8% 4%, rgba(34,197,94,.08), transparent 70%),
+      radial-gradient(70% 55% at 55% 105%, rgba(74,222,128,.06), transparent 70%);
+  }
+  [data-theme=dark] .topbar { background: rgba(20,29,24,.94); }
+  [data-theme=dark] .hero { background: linear-gradient(135deg, #143322 0%, #13211a 50%, #12301f 100%); }
+  [data-theme=dark] .stat-ico { filter: brightness(.8); }   /* pale tiles, dimmed */
+  [data-theme=dark] .btn-outline { background: var(--white); }
+  [data-theme=dark] .btn-outline:hover, [data-theme=dark] .btn-ghost:hover { background: #243029; }
+  [data-theme=dark] tbody tr:hover { background: #1f2b24; }
+  [data-theme=dark] tbody .group-row:hover { background: none; }
+  [data-theme=dark] .card-act-btn.del:hover { background: #47191c; border-color: #7f2a2e; }
+  [data-theme=dark] .modal { border: 1px solid var(--border); box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  [data-theme=dark] .overlay { background: rgba(0,0,0,.65); }
+  [data-theme=dark] .toast { background: #2b3830; }
+  [data-theme=dark] .rp { background: var(--white); }
+  [data-theme=dark] .gd p { color: var(--text-mid); }
+
+  /* Green used as writing rather than as a button */
+  [data-theme=dark] :is(.about-btn, .proj-tab.active, .proj-back:hover, .row-link:hover strong, .q-name:hover, .th-sort.on, .k-add-list:hover, .collapse-btn:hover, .theme-btn:hover) { color: #4ade80; }
+  [data-theme=dark] .ck-item a { color: #86efac; }
+  [data-theme=dark] .gate #gateMsg { color: #fca5a5; }
+
+  /* White writing on green needs a deeper green */
+  [data-theme=dark] :is(.btn-green, .nav-item.active, .k-views button.active, .mem.on, .cal-day.today .cal-n) { background: #15803d; }
+  [data-theme=dark] .btn-green:hover { background: #166534; }
+
+  /* Status colours: the same hues, with dark fills and light writing */
+  [data-theme=dark] :is(.b-approved, .b-low, .b-closed, .rr-passed, .k-due.done, .cal-card.done, .rp-verdict.good) { background: #163d26; color: #86efac; }
+  [data-theme=dark] :is(.b-failed, .b-critical, .b-open, .rr-failed, .k-due.overdue, .cal-card.overdue, .rp-verdict.bad, .k-col.over-limit .k-col-count) { background: #4a1b1f; color: #fca5a5; }
+  [data-theme=dark] :is(.b-pending, .b-medium, .b-review, .rr-blocked, .k-due.soon, .cal-card.soon, .rp-verdict.warn) { background: #42340f; color: #fcd34d; }
+  [data-theme=dark] .b-high { background: #4a2a12; color: #fdba74; }
+  [data-theme=dark] :is(.b-running, .b-inprog, .b-ready) { background: #1b315a; color: #93c5fd; }
+  [data-theme=dark] :is(.b-draft, .b-func, .rr-pending, .k-due) { background: #2d3932; color: #d1dad4; }
+  [data-theme=dark] .cal-card { background: #12384d; color: #a5dcf7; }
+  /* .k-due and .cal-card above are plain; their states must win over them */
+  [data-theme=dark] :is(.k-due, .cal-card).done { background: #163d26; color: #86efac; }
+  [data-theme=dark] :is(.k-due, .cal-card).overdue { background: #4a1b1f; color: #fca5a5; }
+  [data-theme=dark] :is(.k-due, .cal-card).soon { background: #42340f; color: #fcd34d; }
+  [data-theme=dark] .q-passed { color: #86efac; }
+  [data-theme=dark] .q-failed { color: #fca5a5; }
+  [data-theme=dark] .q-blocked { color: #fcd34d; }
+  [data-theme=dark] .q-bg-pending { background: #56645b; }
+  [data-theme=dark] .exec-actions [onclick*=passed] { background: #15803d !important; }
+  [data-theme=dark] .mark-failed { background: #dc2626 !important; }   /* white writing on the lighter red would be faint */
+
+  /* Boards: over a chosen background the controls keep a solid panel */
+  [data-theme=dark] .section.has-bg :is(.section-hd, .k-toolbar) { background: rgba(25,35,29,.95); }
+  [data-theme=dark] .section.has-bg.see-through { background: transparent; }
+
+  /* Trends */
+  [data-theme=dark] .tr-plot polyline { stroke: #22c55e; }
+  [data-theme=dark] .tr-dot::before { background: #22c55e; box-shadow: 0 0 0 2px var(--white); }
+  [data-theme=dark] .tr-dot:is(:hover, :focus-visible)::before { box-shadow: 0 0 0 2px var(--white), 0 0 0 4px #86efac; }
+  [data-theme=dark] .tr-dot:is(:hover, :focus-visible)::after { background: #2b3830; }
+}
+
+/* The switch in the header */
+.theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; background: none; border: none; color: var(--text-mid); font-size: 17px; cursor: pointer; transition: background .15s; }
+.theme-btn:hover { background: var(--green-muted); color: var(--green); }
+.theme-btn:focus-visible { outline: 3px solid var(--green); outline-offset: 1px; }
+/* Keeps the header's second row on one line on a phone */
+@media (max-width: 720px) {
+  .topbar-right { gap: 6px; }
+  .theme-btn, .about-btn { width: 28px; height: 28px; }
+  .bug-back { padding: 8px 10px; }
+}

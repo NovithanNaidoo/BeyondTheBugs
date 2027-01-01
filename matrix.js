@@ -12,7 +12,9 @@
    with no trail at all.
 
    No dependencies. Creates its own canvas, so a page only needs to load
-   this file.
+   this file. An element marked data-matrix gets the rain behind its own
+   content instead of the whole page; the testing tool's sign-in screen
+   uses that, and calls matrixRain.stop() once you are signed in.
    ═══════════════════════════════════════════════════════════════════════ */
 (function matrixRain() {
     'use strict';
@@ -92,21 +94,31 @@
 
     // Paced with requestAnimationFrame rather than setInterval, so it pauses
     // in a background tab instead of burning CPU while nobody is looking.
-    let last = 0;
+    let last = 0, frame = 0;
     function loop(now) {
         if (now - last >= CONFIG.SPEED_MS) {
             draw();
             last = now;
         }
-        requestAnimationFrame(loop);
+        frame = requestAnimationFrame(loop);
     }
 
     function start() {
-        document.body.appendChild(canvas);
+        if (frame) return;
+        (document.querySelector('[data-matrix]') || document.body).appendChild(canvas);
         resize();
         window.addEventListener('resize', resize);
-        requestAnimationFrame(loop);
+        frame = requestAnimationFrame(loop);
     }
+
+    function stop() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        window.removeEventListener('resize', resize);
+        canvas.remove();
+    }
+
+    window.matrixRain = { start, stop };
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', start);

@@ -18,6 +18,7 @@ let signedInUser=null, toolStarted=false;
 function showGate(message=''){
   document.body.classList.add('signed-out');
   document.body.classList.remove('resuming');
+  window.matrixRain?.start();
   document.getElementById('gateMsg').textContent=message;
   document.getElementById(document.getElementById('gateEmail').value?'gatePass':'gateEmail').focus();
 }
@@ -123,6 +124,7 @@ async function enter(user){
   signedInUser=user;
   document.getElementById('gatePass').value='';
   document.body.classList.remove('signed-out','resuming');
+  window.matrixRain?.stop();   // nothing left running behind the tool
   if(toolStarted) return retryCloud();
   toolStarted=true;
   setCloudBadge(cloudReady&&!localStorage.getItem(UNSYNCED)?'saved':'error');
