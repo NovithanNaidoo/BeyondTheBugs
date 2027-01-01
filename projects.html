@@ -141,7 +141,7 @@
            layer that style.css hides on these pages. The pictures were drawn
            for this site, so there is no licence to credit.
 
-           Bottom to top: the galaxy, drifting slowly; two layers of stars,
+           Bottom to top: the galaxy, gliding in a wide circle; two layers of stars,
            sliding past at different speeds and twinkling; then a still dark
            layer, strongest at the top where the page title sits.
 
@@ -154,10 +154,11 @@
         .page-terminal #codeBackground::before {
             content: "";
             display: block;   /* style.css hides this layer on phones */
-            inset: -12%;
+            inset: -18%;
             background: url("Projects/images/galaxy.webp") center / cover no-repeat;
             opacity: 1;
-            animation: galaxy-drift 40s ease-in-out infinite alternate;
+            animation: galaxy-glide 42s linear infinite,
+                       galaxy-breathe 16s ease-in-out infinite alternate;
         }
         .page-terminal #codeBackground::after { display: none; }
         .galaxy-stars {
@@ -167,24 +168,28 @@
             width: calc(100% + 640px);
             height: calc(100% + 640px);
             background: url("Projects/images/galaxy-stars.webp") 0 0 / 640px 640px;
-            animation: stars-slide 70s linear infinite,
+            animation: stars-slide 38s linear infinite,
                        stars-twinkle 5s ease-in-out infinite alternate;
         }
         .galaxy-stars-far {
             width: calc(100% + 420px);
             height: calc(100% + 420px);
             background-size: 420px 420px;
-            animation: stars-slide-far 90s linear infinite,
+            animation: stars-slide-far 52s linear infinite,
                        stars-twinkle 7s ease-in-out -4s infinite alternate-reverse;
         }
         /* Each layer moves by exactly one picture width, so the loop has no jump. */
         @keyframes stars-slide     { to { transform: translate3d(-640px, -640px, 0); } }
         @keyframes stars-slide-far { to { transform: translate3d(-420px, -420px, 0); } }
         @keyframes stars-twinkle   { from { opacity: .3; } to { opacity: 1; } }
-        @keyframes galaxy-drift {
-            from { transform: translate3d(-4%, 3%, 0) scale(1); }
-            to   { transform: translate3d(4%, -3%, 0) scale(1.12) rotate(2deg); }
+        /* A steady circle, so the clouds never slow down or stop. The circle
+           (16vmin) must stay smaller than the 18% of spare picture around the
+           screen, or an edge would show. To change the speed, change 42s. */
+        @keyframes galaxy-glide {
+            from { transform: rotate(0deg) translateX(16vmin) rotate(0deg); }
+            to   { transform: rotate(360deg) translateX(16vmin) rotate(-360deg); }
         }
+        @keyframes galaxy-breathe { from { scale: 1; } to { scale: 1.14; } }
         .page-terminal::before { display: none; }
         .page-terminal::after {
             background: linear-gradient(180deg,
