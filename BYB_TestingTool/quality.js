@@ -69,19 +69,18 @@ function renderSuites(){
   const suites=linkList('suites').filter(inProject), resultOf=latestResults();
   document.getElementById('suitesEmpty').style.display=suites.length?'none':'flex';
   document.getElementById('suitesWrap').style.display=suites.length?'block':'none';
-  document.getElementById('suitesHead').innerHTML=`<th>Suite</th>${activeProject===null?'<th>Project</th>':''}<th>Test Cases</th><th>Latest results</th><th></th>`;
-  document.getElementById('suitesBody').innerHTML=suites.map(s=>{
+  document.getElementById('suitesHead').innerHTML=`<th>Suite</th><th>Test Cases</th><th>Latest results</th><th></th>`;
+  document.getElementById('suitesBody').innerHTML=groupRows(suites,s=>{
     const cases=linkedCases('suites',s);
     return `<tr>
       <td><button class="q-name" onclick="openLink('suites',${s.id})">${esc(s.name)}</button>${s.desc?`<div class="q-sub">${esc(s.desc)}</div>`:''}</td>
-      ${activeProject===null?`<td>${esc(projName(s.project))}</td>`:''}
       <td>${cases.length}</td>
       <td><div class="q-tally">${cases.length?tallyHTML(tally(cases,resultOf)):'<span class="q-sub">Add test cases first</span>'}</div></td>
       <td><div class="q-act">
         <button class="btn btn-green" ${cases.length?'':'disabled'} onclick="openRunModal(${s.id})"><i class="fas fa-play"></i> Run suite</button>
         <button class="btn btn-ghost" aria-label="Edit ${esc(s.name)}" title="Edit" onclick="openLink('suites',${s.id})"><i class="fas fa-edit"></i></button>
         <button class="btn btn-ghost" style="color:var(--red)" aria-label="Delete ${esc(s.name)}" title="Delete" onclick="deleteLink('suites',${s.id})"><i class="fas fa-trash"></i></button>
-      </div></td></tr>`;}).join('');
+      </div></td></tr>`;},4);
 }
 
 // ── REQUIREMENTS PAGE ─────────────────────────────────────────────────
@@ -101,7 +100,7 @@ function renderRequirements(){
   const resultOf=latestResults();
   const rows=linkList('reqs').filter(inProject).map(r=>{
     const cases=linkedCases('reqs',r);
-    return {r,cases,state:reqState(cases,resultOf)};
+    return {project:r.project,r,cases,state:reqState(cases,resultOf)};
   });
   const n=s=>rows.filter(x=>x.state===s).length, covered=rows.length-n('none');
   const cases=store.cases.filter(inProject), loose=cases.filter(c=>!linksOf('reqs',c).length).length;
@@ -116,20 +115,19 @@ function renderRequirements(){
   ].map(([v,l,s])=>`<div class="q-stat"><b>${v}</b><strong>${l}</strong><span>${s}</span></div>`).join('');
 
   const f=document.getElementById('reqFilter').value, shown=rows.filter(x=>!f||x.state===f);
-  document.getElementById('reqsHead').innerHTML=`<th>ID</th><th>Requirement</th>${activeProject===null?'<th>Project</th>':''}<th>Test cases</th><th>Open defects</th><th>Status</th><th></th>`;
-  document.getElementById('reqsBody').innerHTML=shown.map(({r,cases,state})=>{
+  document.getElementById('reqsHead').innerHTML=`<th>ID</th><th>Requirement</th><th>Test cases</th><th>Open defects</th><th>Status</th><th></th>`;
+  document.getElementById('reqsBody').innerHTML=groupRows(shown,({r,cases,state})=>{
     const ids=new Set(cases.map(c=>c.id)), bugs=store.defects.filter(d=>isOpen(d)&&ids.has(d.caseId));
     return `<tr>
       <td><button class="q-name k-ref" onclick="openLink('reqs',${r.id})">${esc(r.ref)}</button></td>
       <td>${r.name?esc(r.name):'<span class="q-sub">No description yet</span>'}</td>
-      ${activeProject===null?`<td>${esc(projName(r.project))}</td>`:''}
       <td class="q-refs">${cases.slice(0,6).map(c=>`<button class="k-ref" title="${esc(c.title)}" onclick="openCaseModal(${c.id})">${esc(caseRef(c))}</button>`).join('')}${cases.length>6?`<span class="q-sub">+${cases.length-6} more</span>`:''}</td>
       <td>${bugs.map(d=>bugRef(d)).join(', ')||'0'}</td>
       <td><span class="badge ${REQ_STATE[state][1]}">${REQ_STATE[state][0]}</span></td>
       <td><div class="q-act">
         <button class="btn btn-ghost" aria-label="Edit ${esc(r.ref)}" title="Edit" onclick="openLink('reqs',${r.id})"><i class="fas fa-edit"></i></button>
         <button class="btn btn-ghost" style="color:var(--red)" aria-label="Delete ${esc(r.ref)}" title="Delete" onclick="deleteLink('reqs',${r.id})"><i class="fas fa-trash"></i></button>
-      </div></td></tr>`;}).join('')||'<tr><td colspan="7" class="q-sub">No requirements have this status.</td></tr>';
+      </div></td></tr>`;},6)||'<tr><td colspan="6" class="q-sub">No requirements have this status.</td></tr>';
   document.getElementById('reqsNote').textContent=!cases.length?''
     :loose?`${count(loose,'test case')} of ${cases.length} ${loose===1?'is':'are'} not linked to a requirement yet.`
     :'Every test case is linked to a requirement.';
@@ -245,7 +243,7 @@ function saveLink(){
   Object.assign(x,{name,desc:val('lDesc').trim()},req?{ref}:{});
   setLinked(kind,x,new Set([...document.querySelectorAll('#lCases input:checked')].map(i=>Number(i.value))));
   saveStore(); closeModal('linkModal');
-  renderSuites(); renderRequirements(); renderCases();
+  followProject(project); renderSuites(); renderRequirements(); renderCases();
   toast(`${esc(key)} saved ✓`,'#16a34a');
 }
 function deleteLink(kind,id){
@@ -314,7 +312,8 @@ let reportRunId=null, reportAll=false;
 
 function openReport(id){
   reportRunId=id; reportAll=false;
-  goTo('report',document.getElementById(activeProject===null?'nav-testruns':'nav-projects'),activeProject!==null);
+  const ownPage=activeProject!==null&&!menuPage;   // opened from a project's own page, not the side menu
+  goTo('report',document.getElementById(ownPage?'nav-projects':'nav-testruns'),ownPage);
   document.querySelector('.content').scrollTop=0;
 }
 function closeReport(){

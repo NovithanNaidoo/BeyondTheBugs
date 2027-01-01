@@ -117,10 +117,10 @@ function renderGuide(){
 }
 function showCasesOf(key,id){
   goTo('testcases',document.getElementById('nav-testcases'));
-  activeProject=null;   // for this visit only, so the project last chosen is still remembered
+  activeProject=null;   // every project, for this visit only, so the project last chosen is still remembered
   ['caseSearch','filterStatus','filterPriority','filterCategory','filterSuite','filterBox','filterExec'].forEach(f=>document.getElementById(f).value='');
   document.getElementById({cat:'filterCategory',box:'filterBox',exec:'filterExec'}[key]).value=id;
-  renderCases();
+  renderSwitch('testcases'); renderCases();
 }
 // Opens the new case form filled in, so an example can be edited into a
 // real test. Nothing is saved until Save is pressed.

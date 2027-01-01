@@ -168,6 +168,7 @@ function cardHTML(c,prev,next){
         ${priBadge(c.priority)}
         ${c.cat?`<span class="badge b-func">${esc(typeName(c.cat))}</span>`:''}
         ${c.exec==='automated'?`<span class="badge b-ready"><i class="fas fa-robot"></i>&nbsp;Automated</span>`:''}
+        ${activeProject===null&&!isOrphan(c)?`<span class="k-owner">${esc(projName(c.project))}</span>`:''}
       </div>
       ${c.due||ck.total||n||at||(c.members||[]).length?`<div class="k-meta">
         ${dueBadge(c)}
@@ -389,9 +390,9 @@ function tableHTML(){
   const key=keys[tableSort], rows=store.cases.filter(cardMatches).sort((a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:0);
   const head=[['ref','ID'],['title','Title'],['list','List'],[null,'Labels'],[null,'Members'],['priority','Priority'],['due','Due'],[null,'Checklist']];
   return `<div class="k-table"><table><thead><tr>${head.map(([k,l])=>`<th>${k?`<button class="th-sort${k===tableSort?' on':''}" onclick="tableSort='${k}';renderBoards()">${l}${k===tableSort?' ↓':''}</button>`:l}</th>`).join('')}</tr></thead><tbody>
-    ${rows.map(c=>{const ck=checkCount(c);return `<tr class="row-link" tabindex="0" onclick="openCard(${c.id})" onkeydown="if(event.key==='Enter')openCard(${c.id})">
+    ${groupRows(rows,c=>{const ck=checkCount(c);return `<tr class="row-link" tabindex="0" onclick="openCard(${c.id})" onkeydown="if(event.key==='Enter')openCard(${c.id})">
       <td class="k-ref">${esc(c.jsonId||'')}</td><td><strong>${esc(c.title)}</strong></td><td>${esc(listById(listOf(c)).name)}</td>
-      <td><div class="k-labels">${labelChips(c)}</div></td><td>${memberDots(c)}</td><td>${priBadge(c.priority)}</td><td>${dueBadge(c)}</td><td>${ck.total?`${ck.done}/${ck.total}`:''}</td></tr>`;}).join('')
+      <td><div class="k-labels">${labelChips(c)}</div></td><td>${memberDots(c)}</td><td>${priBadge(c.priority)}</td><td>${dueBadge(c)}</td><td>${ck.total?`${ck.done}/${ck.total}`:''}</td></tr>`;},8)
       ||'<tr><td colspan="8"><div class="k-empty">No cards match</div></td></tr>'}</tbody></table></div>`;
 }
 function calMove(n){
@@ -860,6 +861,6 @@ function saveAuto(){
     resultRecorded(c,result,note,from);
   });
   autoTests=null; saveStore(); closeModal('boardModal');
-  renderRuns(); renderCases(); renderBoards(); renderDefects(); renderBugSheet(); renderDash();
+  followProject(project); renderRuns(); renderCases(); renderBoards(); renderDefects(); renderBugSheet(); renderDash();
   toast(`Imported results for ${ids.length} test case${ids.length===1?'':'s'} ✓`,'#16a34a');
 }

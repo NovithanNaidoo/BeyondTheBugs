@@ -392,8 +392,9 @@
   .proj-tab.active { color: var(--green); border-bottom-color: var(--green); font-weight: 600; }
   .proj-tab span { font-size: 11px; background: var(--bg); border-radius: 20px; padding: 1px 7px; margin-left: 4px; }
 
-  /* ── PROJECT SWITCHER (Test Cases page) ── */
+  /* ── PROJECT SWITCHER ── */
   .case-switch { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+  .page > .case-switch { padding: 0; border: none; margin-bottom: 20px; }   /* Dashboard */
   .case-switch button {
     display: inline-flex; align-items: center; gap: 8px; max-width: 260px;
     background: var(--white); border: 1px solid var(--border); border-radius: 20px;
@@ -409,6 +410,10 @@
   .case-group { grid-column: 1/-1; display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 600; }
   .case-group:not(:first-child) { margin-top: 10px; }
   .case-group span { font-size: 12px; font-weight: 400; color: var(--text-light); }
+  .group-row th { padding: 18px 18px 8px; text-align: left; font-size: 13px; font-weight: 600; }
+  .group-row th div { position: sticky; left: 18px; width: max-content; }   /* stays put while a wide table scrolls */
+  .group-row th span { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--text-light); }
+  tbody .group-row:hover { background: none; }
 
   /* ── BUG SHEET ── */
   .sheet-wrap { overflow-x: auto; }
@@ -431,6 +436,10 @@
   }
 
   /* ── KANBAN BOARD ── */
+  @media (min-width: 721px) {
+    /* the project switcher takes a row above the lists */
+    #page-boards:has(.case-switch:not([style*=none])) .k-col { max-height: calc(100vh - 310px); }
+  }
   /* ── KANBAN BOARD ──────────────────────────────────────────────────
      Columns are fixed height and scroll internally, rather than growing
      with their contents. Without this, one long column stretches the
@@ -812,6 +821,9 @@
     <!-- PROJECT BAR: shown above the pages while one project is open -->
     <div class="proj-bar" id="projectBar" style="display:none"></div>
 
+    <!-- PROJECT SWITCHER: one element, moved onto whichever page is open -->
+    <div class="case-switch" id="projectSwitch" role="group" aria-label="Show one project" style="display:none"></div>
+
     <!-- DASHBOARD -->
     <div class="page active" id="page-dashboard">
       <div class="hero">
@@ -829,7 +841,7 @@
       </div>
       <div class="section">
         <div class="section-hd"><span class="section-title">Recent Defects</span><button class="btn btn-ghost" onclick="goTo('defects',document.getElementById('nav-defects'))">View all →</button></div>
-        <table><thead><tr><th>Title</th><th>Severity</th><th>Status</th><th>Project</th></tr></thead>
+        <table><thead><tr><th>Title</th><th>Severity</th><th>Status</th><th id="recentDefectsProj">Project</th></tr></thead>
         <tbody id="recentDefects"></tbody></table>
       </div>
     </div>
@@ -851,7 +863,7 @@
       <div class="section">
         <div class="section-hd">
           <div>
-            <div class="section-title" id="caseHeading">Test Cases</div>
+            <div class="section-title">Test Cases</div>
             <div class="section-sub" id="caseCount">0 test cases</div>
           </div>
           <div style="display:flex;gap:8px">
@@ -875,7 +887,6 @@
             <button class="btn btn-green" onclick="openCaseModal()"><i class="fas fa-plus"></i> New Test Case</button>
           </div>
         </div>
-        <div class="case-switch" id="caseSwitch" role="group" aria-label="Show test cases for" style="display:none"></div>
         <div class="cases-toolbar">
           <div class="cases-search">
             <i class="fas fa-search" style="color:var(--text-light);font-size:11px"></i>
@@ -995,7 +1006,7 @@
     <div class="page" id="page-testruns">
       <div class="section">
         <div class="section-hd">
-          <div><div class="section-title">Test Runs</div><div class="section-sub">Execute and track test runs</div></div>
+          <div><div class="section-title">Test Runs</div><div class="section-sub" id="runCount">0 test runs</div></div>
           <div class="k-actions">
             <button class="btn btn-outline" onclick="openAutoImport()"><i class="fas fa-robot"></i> Import Automated Results</button>
             <button class="btn btn-green" onclick="openRunModal()"><i class="fas fa-plus"></i> New Test Run</button>
@@ -1006,8 +1017,8 @@
           <p>A test run is one dated execution of a set of cases against one build.<br>
              Results belong to the run, so re-running keeps a history instead of overwriting it.</p>
         </div>
-        <table id="runsTable"><thead><tr><th>Name</th><th>Project</th><th>Status</th><th>Cases</th><th>Passed</th><th>Failed</th><th>Blocked</th><th></th></tr></thead>
-        <tbody id="runsBody"></tbody></table>
+        <div class="q-scroll"><table id="runsTable"><thead><tr><th>Name</th><th>Status</th><th>Cases</th><th>Passed</th><th>Failed</th><th>Blocked</th><th></th></tr></thead>
+        <tbody id="runsBody"></tbody></table></div>
       </div>
 
       <!-- EXECUTION VIEW — shown while stepping through a run -->
@@ -1067,14 +1078,14 @@
     <div class="page" id="page-defects">
       <div class="section">
         <div class="section-hd">
-          <div><div class="section-title">Defects</div><div class="section-sub">Track and manage defects</div></div>
+          <div><div class="section-title">Defects</div><div class="section-sub" id="defectCount"></div></div>
           <button class="btn btn-green" onclick="openDefectModal()"><i class="fas fa-plus"></i> New Defect</button>
         </div>
         <div class="empty" id="defectsEmpty" style="display:none">
           <i class="fas fa-bug"></i><h3>Defects</h3><p>No defects logged yet.</p>
         </div>
-        <table id="defectsTable"><thead><tr><th>ID</th><th>Title</th><th>Severity</th><th>Status</th><th>Project</th><th>Found by</th><th></th></tr></thead>
-        <tbody id="defectsBody"></tbody></table>
+        <div class="q-scroll"><table id="defectsTable"><thead><tr><th>ID</th><th>Title</th><th>Severity</th><th>Status</th><th>Found by</th><th></th></tr></thead>
+        <tbody id="defectsBody"></tbody></table></div>
       </div>
     </div>
 
@@ -1585,43 +1596,67 @@ let activeProject=null, importProject=null;
 
 function inProject(item){ return activeProject===null || item.project===activeProject; }
 
-// ── PROJECT SWITCHER (Test Cases page) ──
-// The Test Cases page in the side menu shows one project at a time. It sets
-// activeProject like a project's own page does, so new cases, Import, Export
-// and Delete all follow the project on screen. casesMenu is true only while
-// that page is open from the menu.
-let casesMenu=false;
-const CASES_PROJECT='byb-cases-project';
+// ── PROJECT SWITCHER ──
+// Every page here shows one project at a time when opened from the side menu.
+// It sets activeProject like a project's own page does, so whatever you add,
+// import, export or delete follows the project on screen. menuPage names the
+// page while it is open from the menu, and is null everywhere else. All pages
+// remember the same project. Each entry is the list its buttons count.
+let menuPage=null;
+const SWITCH_PAGES={
+  dashboard:()=>store.cases, testcases:()=>store.cases, suites:()=>store.suites||[],
+  testruns:()=>store.runs, requirements:()=>store.reqs||[], trends:()=>store.runs,
+  defects:()=>store.defects, boards:()=>store.cases.filter(c=>!c.archived), bugsheet:()=>store.defects,
+};
+const MENU_PROJECT='byb-cases-project';
 const isOrphan=c=>!store.projects.some(p=>p.id===c.project);
 
-function startingCasesProject(){
+function startingProject(){
   let saved=null;
-  try{ saved=localStorage.getItem(CASES_PROJECT); }catch(e){}
+  try{ saved=localStorage.getItem(MENU_PROJECT); }catch(e){}
   if(saved==='all') return null;
   const ps=store.projects;
   return (ps.find(p=>String(p.id)===saved)||ps.find(p=>store.cases.some(c=>c.project===p.id))||ps[0])?.id??null;
 }
 
-function switchCasesProject(id){
+function switchProject(id){
   activeProject=id;
-  try{ localStorage.setItem(CASES_PROJECT,id===null?'all':String(id)); }catch(e){}
-  renderCases();
+  try{ localStorage.setItem(MENU_PROJECT,id===null?'all':String(id)); }catch(e){}
+  // A run being carried out closes when its project leaves the screen.
+  const run=store.runs.find(r=>r.id===execRunId);
+  if(menuPage==='testruns'&&run&&!inProject(run)) closeExec();
+  renderSwitch(menuPage);
+  renderPage(menuPage);
   applyBackground();
-  document.querySelector('#caseSwitch .active')?.focus({preventScroll:true});
+  document.querySelector('#projectSwitch .active')?.focus({preventScroll:true});
 }
 
-function renderCaseSwitch(){
+// Something was saved into a different project: show that one, so it stays in view.
+function followProject(project){
+  if(menuPage&&activeProject!==null&&project!==activeProject) switchProject(project);
+}
+
+function renderSwitch(page){
+  const el=document.getElementById('projectSwitch'), show=!!menuPage&&store.projects.length>0;
   // The project may have been deleted in another tab.
-  if(casesMenu&&activeProject!==null&&!store.projects.some(p=>p.id===activeProject)) activeProject=startingCasesProject();
-  const el=document.getElementById('caseSwitch'), show=casesMenu&&store.projects.length>0;
+  if(menuPage&&activeProject!==null&&!store.projects.some(p=>p.id===activeProject)) activeProject=startingProject();
   el.style.display=show?'':'none';
-  const pill=(id,name,n)=>`<button class="${id===activeProject?'active':''}" aria-pressed="${id===activeProject}" title="${esc(name)}" onclick="switchCasesProject(${id})"><b>${esc(name)}</b><span>${n}</span></button>`;
-  el.innerHTML=show?pill(null,'All projects',store.cases.length)+
-    store.projects.map(p=>pill(p.id,p.name,store.cases.filter(c=>c.project===p.id).length)).join(''):'';
-  const where=activeProject===null?'every project':projName(activeProject);
-  document.getElementById('caseHeading').textContent=casesMenu&&activeProject!==null?projName(activeProject):'Test Cases';
-  document.getElementById('exportCasesBtn').title=`Save the test cases from ${where} to a JSON file`;
-  document.getElementById('deleteCasesBtn').title=`Move the test cases from ${where} to the trash`;
+  if(show) document.querySelector(`#page-${page} :is(.hero,.section-hd)`).after(el);
+  const pill=(id,name)=>`<button class="${id===activeProject?'active':''}" aria-pressed="${id===activeProject}" title="${esc(name)}" onclick="switchProject(${id})"><b>${esc(name)}</b><span data-pill="${id}"></span></button>`;
+  el.innerHTML=show?pill(null,'All projects')+store.projects.map(p=>pill(p.id,p.name)).join(''):'';
+  updateProjectCounts();
+  // The page's heading becomes the project's name.
+  const title=SWITCH_PAGES[page]&&page!=='dashboard'&&document.querySelector(`#page-${page} .section-title`);
+  if(!title) return;
+  title.dataset.own??=title.innerHTML;
+  title.innerHTML=show&&activeProject!==null?esc(projName(activeProject)):title.dataset.own;
+}
+
+// Table rows, in one group per project while every project is shown.
+function groupRows(list,row,cols){
+  if(activeProject!==null) return list.map(row).join('');
+  const group=(name,xs)=>xs.length?`<tr class="group-row"><th colspan="${cols}" scope="colgroup"><div>${esc(name)}<span>${xs.length}</span></div></th></tr>`+xs.map(row).join(''):'';
+  return store.projects.map(p=>group(p.name,list.filter(x=>x.project===p.id))).join('')+group('No project',list.filter(isOrphan));
 }
 
 /* Cases saved before they recorded a project counted towards none, which
@@ -1667,8 +1702,8 @@ function renderProjectBar(page){
   const bar=document.getElementById('projectBar');
   const p=store.projects.find(x=>x.id===activeProject);
   if(page==='report') page='testruns';   // a report belongs to its run
-  bar.style.display=p&&!casesMenu?'block':'none';
-  if(!p||casesMenu){bar.innerHTML='';return;}
+  bar.style.display=p&&!menuPage?'block':'none';
+  if(!p||menuPage){bar.innerHTML='';return;}
   bar.innerHTML=`
     <button class="proj-back" onclick="goTo('projects',document.getElementById('nav-projects'))"><i class="fas fa-arrow-left"></i> All projects</button>
     <div class="proj-name">${esc(p.name)}</div>
@@ -1687,6 +1722,10 @@ function updateProjectCounts(){
     const el=document.querySelector(`#projectBar [data-count="${key}"]`);
     if(el&&list) el.textContent=list().filter(inProject).length;
   });
+  const pills=document.querySelectorAll('#projectSwitch [data-pill]');
+  if(!menuPage||!pills.length) return;
+  const all=SWITCH_PAGES[menuPage]();
+  pills.forEach(el=>el.textContent=el.dataset.pill==='null'?all.length:all.filter(x=>x.project===Number(el.dataset.pill)).length);
 }
 
 // ── CLOUD SYNC (Supabase) ─────────────────────────────────────────────
@@ -1847,6 +1886,7 @@ function saveStore(){
 
 function refreshAll(){
   updateProjectCounts();
+  if(menuPage) renderSwitch(menuPage);
   renderDash();renderProjects();renderCases();renderRuns();renderDefects();renderBoards();renderBugSheet();renderSuites();renderRequirements();renderTrends();renderGuide();
   if(reportRunId!==null) renderReport();
   if(execRunId!==null) renderExec();
@@ -1933,22 +1973,33 @@ function closeNav(){
   document.body.style.overflow = '';
 }
 
-// The sidebar always shows everything; only a project's own tabs pass
-// keepProject, so leaving a project is as simple as picking any page.
+function renderPage(page){
+  const renders={dashboard:renderDash,projects:renderProjects,testcases:renderCases,testruns:renderRuns,defects:renderDefects,boards:renderBoards,bugsheet:renderBugSheet,trello:renderTrelloPage,suites:renderSuites,requirements:renderRequirements,report:renderReport,trends:renderTrends,guide:renderGuide};
+  renders[page]?.();
+}
+
+// Only a project's own tabs pass keepProject, so leaving a project's page is
+// as simple as picking any page in the sidebar.
 function goTo(page, navEl, keepProject=false){
   closeNav();                 // picking a page dismisses the drawer
-  if(!keepProject && activeProject!==null){ activeProject=null; closeExec(); }
-  casesMenu=page==='testcases'&&!keepProject;
-  if(casesMenu) activeProject=startingCasesProject();
+  // Leaving a project's own page closes its run. Leaving a menu page does not,
+  // so a half-finished run is still open when you come back to Test Runs.
+  if(!keepProject && activeProject!==null){ activeProject=null; if(!menuPage) closeExec(); }
+  menuPage=!keepProject&&SWITCH_PAGES[page]?page:null;
+  if(menuPage) activeProject=startingProject();
+  if(menuPage==='testruns'){
+    const run=store.runs.find(r=>r.id===execRunId);
+    if(run&&!inProject(run)) activeProject=run.project;
+  }
   renderProjectBar(page);
+  renderSwitch(page);
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+page)?.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   if(navEl) navEl.classList.add('active');
   const m=PAGE_META[page]||{icon:'fa-circle',label:page};
   document.getElementById('pageTitle').innerHTML=`<i class="fas ${m.icon}" style="color:var(--green);font-size:13px"></i> ${m.label}`;
-  const renders={dashboard:renderDash,projects:renderProjects,testcases:renderCases,testruns:renderRuns,defects:renderDefects,boards:renderBoards,bugsheet:renderBugSheet,trello:renderTrelloPage,suites:renderSuites,requirements:renderRequirements,report:renderReport,trends:renderTrends,guide:renderGuide};
-  renders[page]?.();
+  renderPage(page);
   applyBackground();
 }
 
@@ -1961,7 +2012,7 @@ function goTo(page, navEl, keepProject=false){
 function latestRunWithResults(){
   for(let i=store.runs.length-1;i>=0;i--){
     const r=store.runs[i];
-    if(r && r.results && Object.values(r.results).some(v=>v&&v.result&&v.result!=='pending')){
+    if(r && inProject(r) && r.results && Object.values(r.results).some(v=>v&&v.result&&v.result!=='pending')){
       return r;
     }
   }
@@ -2018,10 +2069,10 @@ document.addEventListener('keydown', (e) => {
 
 // ── DASHBOARD ──
 function renderDash(){
-  const total=store.cases.length;
-  const approved=store.cases.filter(c=>c.status==='approved').length;
-  const drafts=store.cases.filter(c=>c.status==='draft').length;
-  const critical=store.cases.filter(c=>c.priority==='critical').length;
+  const cases=store.cases.filter(inProject), total=cases.length;
+  const approved=cases.filter(c=>c.status==='approved').length;
+  const drafts=cases.filter(c=>c.status==='draft').length;
+  const critical=cases.filter(c=>c.priority==='critical').length;
 
   // Outcome figures come from the latest run that has results.
   const run=latestRunWithResults();
@@ -2045,16 +2096,17 @@ function renderDash(){
     </div>`).join('');
 
 
-  const recent=[...store.cases].reverse().slice(0,4);
+  const recent=[...cases].reverse().slice(0,4);
   document.getElementById('recentCasesWrap').innerHTML=`<div class="cards-grid">${recent.map(c=>caseCardHTML(c)).join('')}</div>`;
 
-  const rd=[...store.defects].reverse().slice(0,4);
+  const rd=store.defects.filter(inProject).reverse().slice(0,4);
+  document.getElementById('recentDefectsProj').style.display=activeProject===null?'':'none';
   document.getElementById('recentDefects').innerHTML=rd.map(d=>`
     <tr>
       <td><strong>${esc(d.title||'Untitled bug')}</strong></td>
       <td>${priBadge(d.severity)}</td>
       <td>${defStatBadge(d.status)}</td>
-      <td>${esc(projName(d.project))}</td>
+      ${activeProject===null?`<td>${esc(projName(d.project))}</td>`:''}
     </tr>`).join('')||`<tr><td colspan="4"><div class="empty" style="padding:30px"><i class="fas fa-bug"></i><h3>No defects yet</h3></div></td></tr>`;
 }
 
@@ -2139,7 +2191,9 @@ function caseMatchesFilter(c, f){
 }
 
 function renderCases(){
-  renderCaseSwitch();
+  const where=activeProject===null?'every project':projName(activeProject);
+  document.getElementById('exportCasesBtn').title=`Save the test cases from ${where} to a JSON file`;
+  document.getElementById('deleteCasesBtn').title=`Move the test cases from ${where} to the trash`;
   renderSuiteFilter();
   const f=getCaseFilter();
   const cases=store.cases.filter(c=>inProject(c)&&caseMatchesFilter(c,f));
@@ -2482,9 +2536,8 @@ function saveCase(){
   editCase=null;
   saveStore();
   closeModal('caseModal');
-  // Saved into a different project: show that one, so the case stays in view.
-  if(casesMenu&&activeProject!==null&&project!==activeProject) switchCasesProject(project);
-  else renderCases();
+  followProject(project);
+  renderCases();
   renderDash();
 
   if(typeof renderBoards==='function')renderBoards();
@@ -2539,10 +2592,11 @@ function cloneCase(id){
 
 function renderRuns(){
   const runs=store.runs.filter(inProject);
+  document.getElementById('runCount').textContent=`${runs.length} test run${runs.length!==1?'s':''}`;
   const empty=runs.length===0;
   document.getElementById('runsEmpty').style.display=empty?'flex':'none';
   document.getElementById('runsTable').style.display=empty?'none':'table';
-  document.getElementById('runsBody').innerHTML=runs.map(r=>{
+  const row=r=>{
     const res=r.results||{};
     const vals=Object.values(res);
     const passed=vals.filter(v=>v.result==='passed').length;
@@ -2559,7 +2613,6 @@ function renderRuns(){
           ${esc(r.date||'')}${r.build?' · '+esc(r.build):''}
         </div>
       </td>
-      <td>${esc(projName(r.project))}</td>
       <td>${runStatBadge(r.status)}</td>
       <td>${done} / ${total}</td>
       <td style="color:#16a34a;font-weight:600">${passed}</td>
@@ -2573,7 +2626,9 @@ function renderRuns(){
         <button class="btn btn-ghost" style="color:var(--red);font-size:11px"
           onclick="delRun(${r.id})"><i class="fas fa-trash"></i></button>
       </td>
-    </tr>`;}).join('');
+    </tr>`;};
+
+  document.getElementById('runsBody').innerHTML=groupRows(runs,row,7);
 }
 
 function openRunModal(suiteId){
@@ -2655,6 +2710,7 @@ function saveRun(){
   store.runs.push(run);
   saveStore();
   closeModal('runModal');
+  followProject(run.project);
   renderRuns();
   startExec(run.id);
   toast(`Run created with ${cases.length} cases ✓`,'#16a34a');
@@ -2830,21 +2886,21 @@ function execMark(result){
 function renderDefects(){
   const defects=store.defects.filter(inProject);
   const empty=defects.length===0;
+  document.getElementById('defectCount').textContent=`${defects.length} defect${defects.length!==1?'s':''}`;
   document.getElementById('defectsEmpty').style.display=empty?'flex':'none';
   document.getElementById('defectsTable').style.display=empty?'none':'table';
-  document.getElementById('defectsBody').innerHTML=defects.map(d=>`
+  document.getElementById('defectsBody').innerHTML=groupRows(defects,d=>`
     <tr>
       <td style="font-family:monospace;font-size:11px;color:var(--text-light)">${bugRef(d)}</td>
       <td><strong>${esc(d.title||'Untitled bug')}</strong></td>
       <td>${priBadge(d.severity)}</td>
       <td>${defStatBadge(d.status)}</td>
-      <td>${esc(projName(d.project))}</td>
       <td>${caseLabel(d.caseId)}</td>
       <td style="display:flex;gap:4px">
         <button class="btn btn-ghost" style="font-size:11px" onclick="openDefectModal(${d.id})"><i class="fas fa-edit"></i></button>
         <button class="btn btn-ghost" style="color:var(--red);font-size:11px" onclick="delDefect(${d.id})"><i class="fas fa-trash"></i></button>
       </td>
-    </tr>`).join('');
+    </tr>`,6);
 }
 
 // Renders the linked case as its ID, or a dash when a defect stands alone.
@@ -2908,7 +2964,7 @@ function saveDefect(){
     store.defects.push({id:store.nextId.defect++,found:new Date().toISOString().slice(0,10),...data});
     toast('Defect saved ✓','#16a34a');
   }
-  editDefect=null;saveStore();closeModal('defectModal');renderDefects();renderDash();
+  editDefect=null;saveStore();closeModal('defectModal');followProject(data.project);renderDefects();renderDash();
 }
 function delDefect(id){if(!confirm('Delete?'))return;store.defects=store.defects.filter(d=>d.id!==id);saveStore();renderDefects();renderBugSheet();renderDash();toast('Deleted','#ef4444');}
 
@@ -2955,11 +3011,11 @@ function renderBugSheet(){
   document.getElementById('bugSheetWrap').style.display=bugs.length?'block':'none';
   document.getElementById('bugSheetHead').innerHTML='<th>ID</th>'+
     cols.map(c=>`<th style="min-width:${c.width}px">${c.label}</th>`).join('')+'<th></th>';
-  document.getElementById('bugSheetBody').innerHTML=bugs.map(d=>`
+  document.getElementById('bugSheetBody').innerHTML=groupRows(bugs,d=>`
     <tr><td class="sheet-id">${bugRef(d)}</td>
       ${cols.map(c=>`<td style="width:${c.width}px;max-width:${c.width}px">${bugCellHTML(d,c)}</td>`).join('')}
       <td><button class="btn btn-ghost" style="color:var(--red);font-size:11px" title="Delete ${bugRef(d)}"
-        onclick="delDefect(${d.id})"><i class="fas fa-trash"></i></button></td></tr>`).join('');
+        onclick="delDefect(${d.id})"><i class="fas fa-trash"></i></button></td></tr>`,cols.length+2);
 }
 
 document.getElementById('bugSheetBody').addEventListener('change',e=>{
@@ -3007,7 +3063,9 @@ function bugCellText(d,col){
 }
 
 async function downloadBugSheet(){
-  const bugs=store.defects.filter(inProject), cols=bugCols();
+  // In the same order as on screen: project by project, then any without one.
+  const place=d=>{const i=store.projects.findIndex(p=>p.id===d.project);return i<0?Infinity:i;};
+  const bugs=store.defects.filter(inProject).sort((a,b)=>place(a)===place(b)?0:place(a)-place(b)), cols=bugCols();
   if(bugs.length===0){toast('There are no bugs to download yet','#dc2626');return;}
   const name=activeProject===null?'All projects':projName(activeProject);
   try{
@@ -3085,7 +3143,7 @@ function renderTrash(){
     (b.deletedAt||'').localeCompare(a.deletedAt||'')
   );
 
-  list.innerHTML = ordered.map(c=>{
+  const row = c=>{
     const when = c.deletedAt
       ? new Date(c.deletedAt).toLocaleString()
       : 'unknown date';
@@ -3110,7 +3168,17 @@ function renderTrash(){
           <i class="fas fa-xmark"></i>
         </button>
       </div>`;
-  }).join('');
+  };
+
+  // One group per project. The group with the latest deletion comes first.
+  const groups = new Map();
+  ordered.forEach(c=>{
+    const name = isOrphan(c) ? 'No project' : projName(c.project), key = isOrphan(c) ? null : c.project;
+    if(!groups.has(key)) groups.set(key,{name,items:[]});
+    groups.get(key).items.push(c);
+  });
+  list.innerHTML = [...groups.values()].map(g=>
+    `<div class="case-group" style="margin-bottom:8px">${esc(g.name)}<span>${g.items.length}</span></div>`+g.items.map(row).join('')).join('');
 }
 
 /* Escape anything that came from a user before putting it in innerHTML.
@@ -3292,7 +3360,9 @@ window.addEventListener('resize', () => {
   }
 
   linkOrphanCases();
-  renderDash();
+  // Another page may have been opened while the data was loading.
+  if(document.getElementById('page-dashboard').classList.contains('active')) goTo('dashboard',document.getElementById('nav-dashboard'));
+  else refreshAll();
   applyBackground();
   initTrello();
   runDueRules();
