@@ -95,7 +95,7 @@
             }
         }
 
-        /* Information button and pop-up, used by the BeyondTheStay card. */
+        /* Information button and pop-up, used by every project card. */
         .title-with-info {
             display: flex;
             align-items: center;
@@ -177,7 +177,12 @@
             <div class="card project-card">
                 <img src="Projects/images/MusicPlayer.png" class="project-image" alt="Music Player">
                 <div class="card-body">
-                    <h5 class="card-title">Music Player</h5>
+                    <div class="title-with-info">
+                        <h5 class="card-title">Music Player</h5>
+                        <button type="button" class="info-btn" data-bs-toggle="modal" data-bs-target="#musicPlayerInfo" aria-label="About Music Player" title="About this project">
+                            <i class="fas fa-circle-info" aria-hidden="true"></i>
+                        </button>
+                    </div>
                     <p class="card-text">
                         A browser-based music player that allows users to play, pause, and switch between tracks through a simple and intuitive interface.
                     </p>
@@ -199,7 +204,12 @@
             <div class="card project-card">
                 <img src="Projects/images/SocialSpace.png" class="project-image" alt="Social Space">
                 <div class="card-body">
-                    <h5 class="card-title">Social Space</h5>
+                    <div class="title-with-info">
+                        <h5 class="card-title">Social Space</h5>
+                        <button type="button" class="info-btn" data-bs-toggle="modal" data-bs-target="#socialSpaceInfo" aria-label="About Social Space" title="About this project">
+                            <i class="fas fa-circle-info" aria-hidden="true"></i>
+                        </button>
+                    </div>
                     <p class="card-text">
                         A full-stack social media application built with PHP, MySQL, and JavaScript, featuring user authentication, post creation, and interactive feeds.
                     </p>
@@ -221,7 +231,12 @@
             <div class="card project-card">
                 <img src="Projects/images/Rock,Paper,Scissor.png" class="project-image" alt="Rock Paper Scissors">
                 <div class="card-body">
-                    <h5 class="card-title">Rock, Paper, Scissors Game</h5>
+                    <div class="title-with-info">
+                        <h5 class="card-title">Rock, Paper, Scissors Game</h5>
+                        <button type="button" class="info-btn" data-bs-toggle="modal" data-bs-target="#rockPaperScissorsInfo" aria-label="About Rock, Paper, Scissors Game" title="About this project">
+                            <i class="fas fa-circle-info" aria-hidden="true"></i>
+                        </button>
+                    </div>
                     <p class="card-text">
                         A lightweight Rock, Paper, Scissors game built with JavaScript, featuring responsive design and simple logic.
                     </p>
@@ -243,7 +258,12 @@
             <div class="card project-card">
                 <img src="Projects/images/CurrencyCalculator.png" class="project-image" alt="Currency Calculator">
                 <div class="card-body">
-                    <h5 class="card-title">Currency Calculator</h5>
+                    <div class="title-with-info">
+                        <h5 class="card-title">Currency Calculator</h5>
+                        <button type="button" class="info-btn" data-bs-toggle="modal" data-bs-target="#currencyCalculatorInfo" aria-label="About Currency Calculator" title="About this project">
+                            <i class="fas fa-circle-info" aria-hidden="true"></i>
+                        </button>
+                    </div>
                     <p class="card-text">
                         A currency calculator that converts values between different currencies using real-time exchange rates.
                     </p>
@@ -265,7 +285,12 @@
             <div class="card project-card">
                 <img src="Projects/images/CV.png" class="project-image" alt="My CV">
                 <div class="card-body">
-                    <h5 class="card-title">My CV</h5>
+                    <div class="title-with-info">
+                        <h5 class="card-title">My CV</h5>
+                        <button type="button" class="info-btn" data-bs-toggle="modal" data-bs-target="#myCvInfo" aria-label="About My CV" title="About this project">
+                            <i class="fas fa-circle-info" aria-hidden="true"></i>
+                        </button>
+                    </div>
                     <p class="card-text">
                         I created my CV using HTML and CSS, making it unique, easy to update, and highly customizable.
                     </p>
@@ -287,7 +312,12 @@
             <div class="card project-card">
                 <img src="Projects/images/FinanceTracker.png" class="project-image" alt="Finance Tracker">
                 <div class="card-body">
-                    <h5 class="card-title">Finance Tracker</h5>
+                    <div class="title-with-info">
+                        <h5 class="card-title">Finance Tracker</h5>
+                        <button type="button" class="info-btn" data-bs-toggle="modal" data-bs-target="#financeTrackerInfo" aria-label="About Finance Tracker" title="About this project">
+                            <i class="fas fa-circle-info" aria-hidden="true"></i>
+                        </button>
+                    </div>
                     <p class="card-text">
                         A simple and intuitive application that helps users track income, expenses, and balances in one place.
                     </p>
@@ -337,7 +367,12 @@
             <div class="card project-card">
                 <img src="Projects/images/Stay_BNB.png" class="project-image" style="object-position: center top;" alt="Stay_BNB">
                 <div class="card-body">
-                    <h5 class="card-title">Stay_BNB</h5>
+                    <div class="title-with-info">
+                        <h5 class="card-title">Stay_BNB</h5>
+                        <button type="button" class="info-btn" data-bs-toggle="modal" data-bs-target="#stayBnbInfo" aria-label="About Stay_BNB" title="About this project">
+                            <i class="fas fa-circle-info" aria-hidden="true"></i>
+                        </button>
+                    </div>
                     <p class="card-text">
                         An Airbnb-style booking app built for my degree, with guest, host and admin roles, booking approvals, messaging and an activity log.
                     </p>
@@ -391,6 +426,218 @@
 
                     <h3>Why I built it</h3>
                     <p>It started as an IT group project at university, with three other students. We planned the database, the booking steps and the way deposits are held as a team, and I kept building on that work.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Music Player information pop-up -->
+    <div class="modal fade info-modal" id="musicPlayerInfo" tabindex="-1" aria-labelledby="musicPlayerInfoTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="musicPlayerInfoTitle">About Music Player</h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h3>What it is</h3>
+                    <p>A music player that runs in the browser. You search for a song or artist, pick a result and listen to a preview.</p>
+
+                    <h3>What it solves</h3>
+                    <p>It lets you hear what a song sounds like without installing an app or creating an account.</p>
+
+                    <h3>What makes it different</h3>
+                    <ul>
+                        <li><strong>Real songs, not sample files.</strong> It searches the iTunes catalogue live and shows the real titles, artists and album covers.</li>
+                        <li><strong>It keeps playing.</strong> Your search results become a playlist, and the next song starts when one ends.</li>
+                        <li><strong>Built from scratch.</strong> The play, skip, progress and volume controls are plain JavaScript, with no framework.</li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Social Space information pop-up -->
+    <div class="modal fade info-modal" id="socialSpaceInfo" tabindex="-1" aria-labelledby="socialSpaceInfoTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="socialSpaceInfoTitle">About Social Space</h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h3>What it is</h3>
+                    <p>A small social network. People can sign up, post text and pictures, like, comment, share, add friends and chat.</p>
+
+                    <h3>What it solves</h3>
+                    <p>It brings posts, friends and private messages together in one place. Behind the scenes, it handles what every social app needs: accounts, saved data and rules about who can change what.</p>
+
+                    <h3>What makes it different</h3>
+                    <ul>
+                        <li><strong>You control your own content.</strong> The server checks who owns a post or comment before it can be deleted.</li>
+                        <li><strong>Chats feel live.</strong> New messages appear within a few seconds without reloading the page, and each chat can have its own colour theme.</li>
+                        <li><strong>Passwords are protected.</strong> They are stored in scrambled (hashed) form, never as plain text.</li>
+                    </ul>
+
+                    <p class="mt-3">The demo uses sample data, because the full app needs PHP and a MySQL database.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rock, Paper, Scissors Game information pop-up -->
+    <div class="modal fade info-modal" id="rockPaperScissorsInfo" tabindex="-1" aria-labelledby="rockPaperScissorsInfoTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="rockPaperScissorsInfoTitle">About Rock, Paper, Scissors Game</h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h3>What it is</h3>
+                    <p>The classic game against the computer. Choose rock, paper or scissors and see straight away who won.</p>
+
+                    <h3>What it solves</h3>
+                    <p>Nothing serious. It is a quick game you can play on your own, with no download or sign-up.</p>
+
+                    <h3>What makes it different</h3>
+                    <ul>
+                        <li><strong>Small and easy to read.</strong> The whole game is one short page of HTML, CSS and JavaScript, with no libraries.</li>
+                        <li><strong>A fair opponent.</strong> The computer picks at random each round and does not look at your choice.</li>
+                        <li><strong>It explains the result.</strong> It tells you what beat what, not only whether you won or lost.</li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Currency Calculator information pop-up -->
+    <div class="modal fade info-modal" id="currencyCalculatorInfo" tabindex="-1" aria-labelledby="currencyCalculatorInfoTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="currencyCalculatorInfoTitle">About Currency Calculator</h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h3>What it is</h3>
+                    <p>A calculator that converts South African rand into ten other currencies, including the US dollar, euro and British pound.</p>
+
+                    <h3>What it solves</h3>
+                    <p>It saves you from looking up exchange rates and converting one currency at a time.</p>
+
+                    <h3>What makes it different</h3>
+                    <ul>
+                        <li><strong>Ten answers at once.</strong> You type one amount in rand and see it in all ten currencies side by side.</li>
+                        <li><strong>Rates are not typed in by hand.</strong> They come from an online exchange rate service each time the page opens.</li>
+                        <li><strong>You can see how fresh the rates are.</strong> The page shows when they were last updated, and tells you if they could not be loaded.</li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- My CV information pop-up -->
+    <div class="modal fade info-modal" id="myCvInfo" tabindex="-1" aria-labelledby="myCvInfoTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="myCvInfoTitle">About My CV</h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h3>What it is</h3>
+                    <p>My CV, built as a web page instead of a Word document.</p>
+
+                    <h3>What it solves</h3>
+                    <p>One page works as both a website and a printed CV, so I update it in one place and share it with a link.</p>
+
+                    <h3>What makes it different</h3>
+                    <ul>
+                        <li><strong>Designed and coded by hand.</strong> The layout is my own HTML and CSS, not a template.</li>
+                        <li><strong>Made for paper too.</strong> It has its own print design, so it can be saved as a PDF from the browser.</li>
+                    </ul>
+
+                    <h3>A problem I had, and how I fixed it</h3>
+                    <p>The two-column layout did not print properly. Some pages came out half empty and the text on the right was cut off. I fixed it by writing separate print styles, with a narrower side column, smaller text and spacing that fits the page.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Finance Tracker information pop-up -->
+    <div class="modal fade info-modal" id="financeTrackerInfo" tabindex="-1" aria-labelledby="financeTrackerInfoTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="financeTrackerInfoTitle">About Finance Tracker</h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h3>What it is</h3>
+                    <p>A tracker for paying off debts. You add what you owe and your monthly payment, and it creates a payment plan.</p>
+
+                    <h3>What it solves</h3>
+                    <p>It shows how much you have paid, how much is left and which months are still to come, so you do not have to work it out yourself.</p>
+
+                    <h3>What makes it different</h3>
+                    <ul>
+                        <li><strong>It plans the months for you.</strong> It works out how many payments you need and adjusts the last one so the total is exact.</li>
+                        <li><strong>You tick off each month.</strong> Your totals update straight away across all your debts.</li>
+                        <li><strong>Your information stays with you.</strong> It is saved in your own browser, with no account and nothing sent to a server.</li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stay_BNB information pop-up -->
+    <div class="modal fade info-modal" id="stayBnbInfo" tabindex="-1" aria-labelledby="stayBnbInfoTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="stayBnbInfoTitle">About Stay_BNB</h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h3>What it is</h3>
+                    <p>An Airbnb-style booking app. Guests find and request places to stay, hosts answer the requests and admins look after the site.</p>
+
+                    <h3>What it solves</h3>
+                    <p>It brings browsing, booking requests, host applications and messages together in one place, and gives each type of user only the pages they need.</p>
+
+                    <h3>What makes it different</h3>
+                    <ul>
+                        <li><strong>New hosts are checked first.</strong> When a guest applies to become a host, their property stays hidden until an admin approves it.</li>
+                        <li><strong>Four levels of access.</strong> Guests, hosts, admins and a super admin each have their own permissions.</li>
+                        <li><strong>There is a record.</strong> Key actions, such as bookings and host approvals, are saved in an activity log that admins can read.</li>
+                    </ul>
+
+                    <h3>Why I built it</h3>
+                    <p>I built it as a university assignment, using C#, ASP.NET Core and SQL Server.</p>
+
+                    <p class="mt-3">The demo uses sample data, because the full app needs .NET and SQL Server.</p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
