@@ -137,11 +137,14 @@
         .info-modal ul { margin: .35rem 0 0; padding-left: 1.2rem; }
         .info-modal li + li { margin-top: .35rem; }
 
-        /* Testing status button, on the BeyondTheStay card only. The word and
-           colour follow data-testing-status on the button. */
-        .project-card .d-flex:has(> .testing-btn) { flex-wrap: wrap; }
-        .d-flex > .testing-btn { margin-left: auto; }
-        .testing-btn {
+        /* Testing status on every project card. BeyondTheStay has a button that
+           opens a pop-up; the others have a plain label with nothing to click.
+           To change a card, set its data-testing-status to "not-tested",
+           "testing" or "tested". The word and colour follow it. */
+        .project-card .d-flex:has(> [data-testing-status]) { flex-wrap: wrap; }
+        .d-flex > [data-testing-status] { margin-left: auto; }
+        .testing-btn,
+        .testing-badge {
             flex: none;
             display: inline-flex;
             align-items: center;
@@ -158,14 +161,22 @@
         }
         .testing-btn:hover { background: #ffe69c; }
         .testing-btn:focus-visible { outline: 3px solid #0d6efd; outline-offset: 2px; }
-        .testing-btn[data-testing-status="tested"] {
+        .testing-badge { cursor: default; }
+        .testing-badge[data-testing-status="not-tested"] {
+            border-color: #adb5bd;
+            background: #e9ecef;
+            color: #495057;
+        }
+        .testing-btn[data-testing-status="tested"],
+        .testing-badge[data-testing-status="tested"] {
             border-color: #198754;
             background: #d1e7dd;
             color: #0a3622;
         }
         .testing-btn[data-testing-status="tested"]:hover { background: #a3cfbb; }
-        [data-testing-status="testing"] .when-tested,
-        [data-testing-status="tested"] .when-testing { display: none; }
+        [data-testing-status="not-tested"] :is(.when-testing, .when-tested),
+        [data-testing-status="testing"] :is(.when-not-tested, .when-tested),
+        [data-testing-status="tested"] :is(.when-not-tested, .when-testing) { display: none; }
 
         /* Moving galaxy backdrop, this page only. It uses the #codeBackground
            layer that style.css hides on these pages. The pictures were drawn
@@ -296,6 +307,10 @@
                         <a href="https://github.com/5DarkHorse5/MusicPlayer.git" target="_blank" class="btn btn-sm btn-dark">
                             <i class="fab fa-github"></i> GitHub
                         </a>
+                        <span class="testing-badge" data-testing-status="not-tested">
+                            <i class="fas fa-bug" aria-hidden="true"></i>
+                            <span class="when-not-tested">Not tested</span><span class="when-testing">Testing</span><span class="when-tested">Tested</span>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -323,6 +338,10 @@
                         <a href="https://github.com/5DarkHorse5/Social_Space.git" target="_blank" class="btn btn-sm btn-dark">
                             <i class="fab fa-github"></i> GitHub
                         </a>
+                        <span class="testing-badge" data-testing-status="not-tested">
+                            <i class="fas fa-bug" aria-hidden="true"></i>
+                            <span class="when-not-tested">Not tested</span><span class="when-testing">Testing</span><span class="when-tested">Tested</span>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -350,6 +369,10 @@
                         <a href="https://github.com/5DarkHorse5/rock-paper-scissors-game.git" target="_blank" class="btn btn-sm btn-dark">
                             <i class="fab fa-github"></i> GitHub
                         </a>
+                        <span class="testing-badge" data-testing-status="not-tested">
+                            <i class="fas fa-bug" aria-hidden="true"></i>
+                            <span class="when-not-tested">Not tested</span><span class="when-testing">Testing</span><span class="when-tested">Tested</span>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -377,6 +400,10 @@
                         <a href="https://github.com/5DarkHorse5/Currency-Calculator.git" target="_blank" class="btn btn-sm btn-dark">
                             <i class="fab fa-github"></i> GitHub
                         </a>
+                        <span class="testing-badge" data-testing-status="not-tested">
+                            <i class="fas fa-bug" aria-hidden="true"></i>
+                            <span class="when-not-tested">Not tested</span><span class="when-testing">Testing</span><span class="when-tested">Tested</span>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -404,6 +431,10 @@
                         <a href="https://github.com/5DarkHorse5/My_CV.git" target="_blank" class="btn btn-sm btn-dark">
                             <i class="fab fa-github"></i> GitHub
                         </a>
+                        <span class="testing-badge" data-testing-status="not-tested">
+                            <i class="fas fa-bug" aria-hidden="true"></i>
+                            <span class="when-not-tested">Not tested</span><span class="when-testing">Testing</span><span class="when-tested">Tested</span>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -432,6 +463,10 @@
                         <a href="https://github.com/5DarkHorse5/FinanceTracker.git" target="_blank" class="btn btn-sm btn-dark">
                             <i class="fab fa-github"></i> GitHub
                         </a>
+                        <span class="testing-badge" data-testing-status="not-tested">
+                            <i class="fas fa-bug" aria-hidden="true"></i>
+                            <span class="when-not-tested">Not tested</span><span class="when-testing">Testing</span><span class="when-tested">Tested</span>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -495,6 +530,10 @@
                         <a href="https://github.com/NovithanNaidoo/Stay_BNB" target="_blank" class="btn btn-sm btn-dark">
                             <i class="fab fa-github"></i> GitHub
                         </a>
+                        <span class="testing-badge" data-testing-status="not-tested">
+                            <i class="fas fa-bug" aria-hidden="true"></i>
+                            <span class="when-not-tested">Not tested</span><span class="when-testing">Testing</span><span class="when-tested">Tested</span>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -522,6 +561,10 @@
                         <a href="https://github.com/NovithanNaidoo/Pharmacy_Inventory_Management_System" target="_blank" class="btn btn-sm btn-dark">
                             <i class="fab fa-github"></i> GitHub
                         </a>
+                        <span class="testing-badge" data-testing-status="not-tested">
+                            <i class="fas fa-bug" aria-hidden="true"></i>
+                            <span class="when-not-tested">Not tested</span><span class="when-testing">Testing</span><span class="when-tested">Tested</span>
+                        </span>
                     </div>
                 </div>
             </div>
