@@ -144,6 +144,22 @@
   .page-title { font-size: 15px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; }
   .topbar-right { display: flex; align-items: center; gap: 10px; }
 
+  /* About this tool: the button in the header, and the window it opens */
+  .about-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+    background: none; border: none; color: var(--green);
+    font-size: 20px; cursor: pointer; transition: background 0.15s;
+  }
+  .about-btn:hover { background: var(--green-muted); }
+  .about-btn:focus-visible { outline: 3px solid var(--green); outline-offset: 1px; }
+  .about h3 { font-size: 14px; font-weight: 700; color: var(--green-dark); margin: 20px 0 6px; }
+  .about h3:first-child { margin-top: 0; }
+  .about p, .about li { font-size: 13.5px; line-height: 1.6; }
+  .about ul { padding-left: 18px; }
+  .about p + ul { margin-top: 6px; }
+  .about li + li { margin-top: 5px; }
+
   /* Hamburger — hidden on desktop, shown at narrow widths */
   .menu-btn {
     display: none; background: none; border: 1px solid var(--border);
@@ -776,6 +792,10 @@
         <i class="fas fa-search" style="color:var(--text-light);font-size:11px"></i>
         <input type="text" placeholder="Search test cases..." id="globalSearch" oninput="filterCases()">
       </div>
+      <button type="button" class="about-btn" id="aboutBtn" onclick="openAbout()"
+              aria-haspopup="dialog" aria-label="About this tool" title="About this tool">
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
+      </button>
       <!-- Relative, and without target="_blank". The absolute URL sent you
            to the live site even when you were running a local copy, and the
            new tab meant going back and forth built up a pile of tabs for
@@ -1151,6 +1171,54 @@
 </main>
 
 <!-- ── MODALS ── -->
+
+<!-- ABOUT THIS TOOL: opened by the information button in the header.
+     Keep the feature list true to what the tool does today. -->
+<div class="overlay" id="aboutModal" onclick="closeOut('aboutModal',event)">
+  <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="modal-hd"><h2 id="aboutTitle">About this testing tool</h2><button class="modal-x" id="aboutClose" aria-label="Close" onclick="closeModal('aboutModal')">✕</button></div>
+    <div class="about">
+      <h3>What it is</h3>
+      <p>A test management tool for manual and automated testing. It covers the whole job: planning what to test, writing the test cases, running them, logging the bugs and reporting the results.</p>
+
+      <h3>Why I created it</h3>
+      <p>I built it in February 2026, the month of love, and all of it came from my love of test automation and software testing as a whole. I wanted one complete tool for both manual and automated testing, and I keep learning as I build it and use it.</p>
+
+      <h3>What it solves for me</h3>
+      <ul>
+        <li><strong>Everything is in one place.</strong> Each project has its own test cases, test runs and defects.</li>
+        <li><strong>I can trace a bug back to its test.</strong> A defect can link to the test case that found it.</li>
+        <li><strong>I can see what is not tested yet.</strong> Each requirement shows whether it has test cases, and whether they pass.</li>
+      </ul>
+
+      <h3>How it helps</h3>
+      <ul>
+        <li><strong>Before testing,</strong> I group test cases into suites, such as a short smoke test, and run a whole suite together.</li>
+        <li><strong>While testing,</strong> I mark each case as passed, failed, blocked or skipped.</li>
+        <li><strong>After testing,</strong> I get a report with the pass rate, the failures and the open defects.</li>
+        <li><strong>While learning,</strong> the Testing Guide explains each type of testing in plain words, with an example to start from.</li>
+      </ul>
+
+      <h3>Features</h3>
+      <ul>
+        <li><strong>Test cases</strong> with automatic IDs, steps, expected results and priorities. There are <span id="aboutTypes">many</span> test types, including smoke, API, unit, regression and security, and each case can be marked black-box, white-box or grey-box.</li>
+        <li><strong>Test suites and test runs,</strong> with the build recorded for each run.</li>
+        <li><strong>Automated results</strong> from pytest, Playwright, Cypress and other tools that save JUnit XML files. Results are matched to the right test cases.</li>
+        <li><strong>Requirements coverage,</strong> from no test cases to passing.</li>
+        <li><strong>Defects and a Bug Sheet</strong> that downloads to Excel.</li>
+        <li><strong>Run reports</strong> to print or save as PDF.</li>
+        <li><strong>Trends</strong> that show the pass rate over time, and the tests that keep switching between pass and fail.</li>
+        <li><strong>Boards</strong> with lists, labels, due dates, checklists, comments, and table and calendar views.</li>
+        <li><strong>Automation rules,</strong> such as raising a defect when a test fails.</li>
+        <li><strong>Import and export</strong> of test cases, and a Trash to restore deleted ones.</li>
+      </ul>
+
+      <h3>How it works with automated tests</h3>
+      <p>Automated tests run in their own tools, such as Playwright or pytest. Their results are then imported here and kept beside the manual ones, so both appear in the same reports and trends.</p>
+    </div>
+    <div class="mf"><button class="btn btn-green" onclick="closeModal('aboutModal')">Close</button></div>
+  </div>
+</div>
 
 <!-- PROJECT MODAL -->
 <div class="overlay" id="projectModal" onclick="closeOut('projectModal',event)">
@@ -3179,7 +3247,12 @@ function leaveModal(id){
   if(TYPED_FORMS.includes(id)&&formText(id)!==formAsOpened[id]&&!confirm('Close without saving? What you typed will be lost.')) return;
   closeModal(id);
 }
-function closeModal(id){document.getElementById(id).classList.remove('open');if(id==='caseModal')editCase=null;if(id==='defectModal')editDefect=null;}
+function openAbout(){
+  document.getElementById('aboutTypes').textContent=TEST_TYPES.length;
+  openModal('aboutModal');
+  document.getElementById('aboutClose').focus();
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');if(id==='aboutModal')document.getElementById('aboutBtn').focus();if(id==='caseModal')editCase=null;if(id==='defectModal')editDefect=null;}
 function closeOut(id,e){if(e.target===document.getElementById(id))leaveModal(id);}
 
 function toast(msg,color){
@@ -3192,7 +3265,7 @@ function toast(msg,color){
 
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
-    ['projectModal','importModal','caseModal','runModal','defectModal','linkModal','cardModal','boardModal'].forEach(leaveModal);
+    ['projectModal','importModal','caseModal','runModal','defectModal','linkModal','cardModal','boardModal','aboutModal'].forEach(leaveModal);
     closeNav();
   }
 });
