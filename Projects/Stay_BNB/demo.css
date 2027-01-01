@@ -1,0 +1,10 @@
+/* Layout rules carried over from the app's _Layout.cshtml.css, plus the demo strip. */
+a.navbar-brand { white-space: normal; text-align: center; word-break: break-all; }
+a { color: #0077cc; }
+.box-shadow { box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05); }
+.demo-strip { background: #222; color: #fff; font-size: .875rem; padding: 8px 12px; text-align: center; }
+.demo-strip button { background: none; border: 0; color: #fff; text-decoration: underline; padding: 0 4px; }
+.display-4 { text-wrap: balance; }
+.card-img-top, .gallery img { background: #f3f3f3; }
+main:focus { outline: none; }
+@media (max-width: 575px) { .table { font-size: .875rem; } .display-4 { font-size: 2.2rem; } }

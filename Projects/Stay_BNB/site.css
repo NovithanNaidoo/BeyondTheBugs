@@ -1,0 +1,72 @@
+/* our own color theme for Staybnb - Airbnb-inspired red/coral */
+:root {
+    --staybnb-primary: #FF385C;
+    --staybnb-primary-dark: #D90B63;
+    --staybnb-dark-text: #222222;
+}
+
+/* make the navbar white and clean, like Airbnb's */
+.navbar {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #eeeeee;
+    padding: 12px 0;
+}
+
+.navbar-brand {
+    color: var(--staybnb-primary) !important;
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.nav-link {
+    color: var(--staybnb-dark-text) !important;
+    font-weight: 500;
+}
+
+    .nav-link:hover {
+        color: var(--staybnb-primary) !important;
+    }
+
+/* buttons using our brand color instead of default bootstrap blue */
+.btn-primary {
+    background-color: var(--staybnb-primary) !important;
+    border-color: var(--staybnb-primary) !important;
+}
+
+    .btn-primary:hover {
+        background-color: var(--staybnb-primary-dark) !important;
+        border-color: var(--staybnb-primary-dark) !important;
+    }
+
+/* property cards get a nice hover effect */
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: box-shadow 0.2s ease;
+}
+
+    .card:hover {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+/* The footer never overlaps */
+html {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+}
+
+main {
+    flex: 1;
+}
+
+footer {
+    position: relative !important;
+    margin-top: 40px;
+    padding: 20px 0;
+    background-color: #ffffff;
+}
