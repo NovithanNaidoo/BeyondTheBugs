@@ -652,7 +652,6 @@ h1, h2, h3, h4, h5, h6, p, li, td, a {
 /* ── Tablet ── */
 @media (max-width: 991px) {
     .hero-section h1 { font-size: 2.6rem; }
-    .profile-img { width: 200px; height: 200px; }
 }
 
 /* ── Phone ── */
@@ -700,12 +699,6 @@ h1, h2, h3, h4, h5, h6, p, li, td, a {
         padding: 12px;
     }
 
-    .profile-img {
-        width: 170px;
-        height: 170px;
-        border-width: 4px;
-    }
-
     .cert-badge {
         width: 110px;
     }
@@ -734,54 +727,88 @@ h1, h2, h3, h4, h5, h6, p, li, td, a {
     .hero-section .lead, .lead { font-size: 0.92rem; }
     #gameArea { height: 240px; }
     .game-stats { font-size: 0.88rem; }
-    .profile-img { width: 140px; height: 140px; }
     .cert-badge { width: 90px; }
     h2 { font-size: 1.5rem; }
     h3 { font-size: 1.25rem; }
 }
-/* === PROFILE IMAGE === */
-.profile-img {
-    width: 250px;
-    height: 250px;
+/* === PROFILE IMAGE ===
+   The photo sits at the top of a column of three overlapping circles.
+   Change --size to make the whole column bigger or smaller. */
+.profile-stack {
+    --size: 210px;
+    position: relative;
+    isolation: isolate;
+    width: var(--size);
+    height: calc(var(--size) * 2);
+    margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+    .profile-stack { --size: 180px; }
+}
+
+/* The two teal circles, each tucked behind the one above it. */
+.profile-stack::before,
+.profile-stack::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: var(--size);
+    height: var(--size);
     border-radius: 50%;
+    background: linear-gradient(#052a50 0%, #0b666e 52%, #1fbfa8 100%);
+}
+.profile-stack::before { top: calc(var(--size) * 0.5); z-index: 2; }
+.profile-stack::after  { top: var(--size); z-index: 1; }
+
+.profile-photo {
+    position: relative;
+    z-index: 3;
+    isolation: isolate;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+/* The photo file itself is untouched. It is shown in black and white,
+   then the two layers below add the blue tint and the fade into teal. */
+.profile-img {
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    border: 5px solid #28a745;
-    box-shadow: 0 5px 20px rgba(40, 167, 69, 0.3);
-
-    /* Sits in greyscale until you hover, then comes to life. The slight
-       brightness drop stops the mono version looking washed out. */
-    filter: grayscale(100%) brightness(0.92);
-    transition: filter 0.45s ease,
-                transform 0.35s ease,
-                box-shadow 0.35s ease,
-                border-color 0.35s ease;
+    transform: scale(1.3);
+    transform-origin: 46% 12%;
+    filter: grayscale(100%) contrast(1.35) brightness(0.85);
+    transition: filter 0.45s ease;
+}
+.profile-photo::before,
+.profile-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+}
+.profile-photo::before {
+    background: #a9c4fb;
+    mix-blend-mode: multiply;
+}
+.profile-photo::after {
+    background: linear-gradient(rgba(6, 28, 84, 0.3) 0%,
+                                rgba(6, 34, 88, 0.15) 30%,
+                                rgba(6, 50, 92, 0.3) 55%,
+                                rgba(9, 95, 100, 0.88) 80%,
+                                #139c8c 100%);
 }
 
-.profile-img:hover {
-    filter: grayscale(0%) brightness(1.03);
-    transform: scale(1.06);
-    border-color: #39ff14;
-    box-shadow: 0 8px 34px rgba(57, 255, 20, 0.45),
-                0 0 0 6px rgba(40, 167, 69, 0.12);
-}
-
-/* No hover on a touch screen, so the photo would be stuck in greyscale.
-   Show it in full colour there instead.
-
-   Both conditions are required. "(hover: none)" on its own also matches a
-   laptop that happens to have a touchscreen, because the browser reports
-   the PRIMARY pointer as touch even when a mouse is attached - which left
-   the photo permanently in colour on a machine that can hover perfectly
-   well. "(pointer: coarse)" narrows this to devices driven by a finger. */
-@media (hover: none) and (pointer: coarse) {
-    .profile-img { filter: none; }
-}
-
-/* Honour the system setting for people who find motion uncomfortable —
-   the colour change stays, the movement goes. */
-@media (prefers-reduced-motion: reduce) {
-    .profile-img { transition: filter 0.3s ease; }
-    .profile-img:hover { transform: none; }
+/* Hovering with a mouse brings the photo into full colour. */
+@media (hover: hover) {
+    .profile-photo:hover .profile-img { filter: none; }
+    .profile-photo:hover::before,
+    .profile-photo:hover::after { opacity: 0; }
 }
 
 /* Make About Me heading white */
