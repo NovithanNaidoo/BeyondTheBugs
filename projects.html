@@ -70,6 +70,30 @@
             border-radius: 8px;
             cursor: pointer;
         }
+        /* Wide screens only: use some of the empty space at the sides so the
+           cards are bigger. The picture keeps the same shape as it grows, so
+           it is scaled up evenly and never stretched. */
+        @media (min-width: 1400px) {
+            .projects-container {
+                max-width: min(1520px, 95vw);
+            }
+            .project-image {
+                height: auto;
+                aspect-ratio: 2.08 / 1;
+            }
+            /* Keep every card in a row the same height, buttons lined up,
+               even when one description is a line shorter. */
+            .project-card {
+                height: calc(100% - 15px);
+            }
+            .project-card .card-body {
+                display: flex;
+                flex-direction: column;
+            }
+            .project-card .card-body > .d-flex {
+                margin-top: auto;
+            }
+        }
     </style>
 </head>
 <body class="page-terminal">
@@ -98,7 +122,7 @@
         </div>
     </nav>
 
-    <div class="container mt-5 pt-5">
+    <div class="container projects-container mt-5 pt-5">
     <h1 class="term-title mb-2">
         <span class="term-prompt">novithan@beyondthebugs:~$</span><span class="term-cmd">ls</span> <span class="term-arg">-la ./projects</span><span class="term-caret"></span>
     </h1>
