@@ -136,6 +136,35 @@
         .info-modal p { margin-bottom: 0; }
         .info-modal ul { margin: .35rem 0 0; padding-left: 1.2rem; }
         .info-modal li + li { margin-top: .35rem; }
+
+        /* Galaxy backdrop, this page only. It uses the #codeBackground layer
+           that style.css hides on these pages. The picture was drawn for this
+           site, so there is no licence to credit. The dark layer over it is
+           strongest at the top, where the page title sits. */
+        .page-terminal #codeBackground {
+            display: block;
+            background:
+                linear-gradient(180deg,
+                    rgba(4, 7, 15, .74) 0%,
+                    rgba(4, 7, 15, .55) 30%,
+                    rgba(4, 7, 15, .18) 60%),
+                #05080f url("Projects/images/galaxy.webp") center / cover no-repeat;
+        }
+        @media (max-width: 768px) and (orientation: portrait) {
+            .page-terminal #codeBackground {
+                background-image:
+                    linear-gradient(180deg,
+                        rgba(4, 7, 15, .74) 0%,
+                        rgba(4, 7, 15, .55) 30%,
+                        rgba(4, 7, 15, .18) 60%),
+                    url("Projects/images/galaxy-phone.webp");
+            }
+        }
+        /* No floating code or scanlines over the stars. */
+        .page-terminal #codeBackground::before,
+        .page-terminal #codeBackground::after,
+        .page-terminal::before { display: none; }
+        .term-output { color: #d5deea; }
     </style>
 </head>
 <body class="page-terminal">
