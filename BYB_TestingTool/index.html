@@ -714,8 +714,22 @@
 </style>
 <link rel="stylesheet" href="board.css">
 <link rel="stylesheet" href="quality.css">
+<link rel="stylesheet" href="signin.css">
 </head>
-<body>
+<body class="signed-out">
+
+<!-- SIGN-IN: the only thing shown until signin.js opens the tool -->
+<div class="gate">
+  <form onsubmit="submitSignIn(event)">
+    <h1>BeyondTheBugs</h1>
+    <p>Sign in to open the testing tool.</p>
+    <p id="gateMsg" role="alert"></p>
+    <div class="fg"><label class="fl" for="gateEmail">Email</label><input class="fi" type="email" id="gateEmail" autocomplete="username" required></div>
+    <div class="fg"><label class="fl" for="gatePass">Password</label><input class="fi" type="password" id="gatePass" autocomplete="current-password" required></div>
+    <button class="btn btn-green" id="gateButton">Sign in</button>
+    <a href="../index.html">Back to Beyond the Bugs</a>
+  </form>
+</div>
 
 <!-- MATRIX RAIN -->
 <canvas id="matrix"></canvas>
@@ -769,7 +783,10 @@
         <i class="fas fa-trash"></i> Trash
       </div>
       <div class="nav-item" id="nav-trello" onclick="goTo('trello',this)">
-        <i class="fas fa-sign-out-alt"></i> Trello Sync
+        <i class="fas fa-sync"></i> Trello Sync
+      </div>
+      <div class="nav-item" role="button" tabindex="0" onclick="signOutNow()" onkeydown="if(event.key==='Enter')signOutNow()">
+        <i class="fas fa-sign-out-alt"></i> Sign out
       </div>
     </div>
   </nav>
@@ -1221,6 +1238,7 @@
         <li><strong>Trends</strong> that show the pass rate over time, and the tests that keep switching between pass and fail.</li>
         <li><strong>Boards</strong> with lists, labels, due dates, checklists, comments, and table and calendar views.</li>
         <li><strong>Automation rules,</strong> such as raising a defect when a test fails.</li>
+        <li><strong>Sign-in</strong> with an email and password each time the tool is opened.</li>
         <li><strong>Import and export</strong> of test cases, and a Trash to restore deleted ones.</li>
       </ul>
 
@@ -1490,6 +1508,8 @@
 <script src="quality.js"></script>
 <!-- The list of test types, which also fills their menus as it loads. -->
 <script src="types.js"></script>
+<!-- Sign-in. Opens the tool by calling openTool at the end of this page. -->
+<script src="signin.js"></script>
 <script>
 // ── MATRIX RAIN ──
 (function(){
@@ -1529,7 +1549,8 @@ let trelloLists=[], trelloCards=[], trelloConnected=false;
 
 async function initTrello(){
   try{
-    const r=await fetch(TRELLO_URL);
+    const {data:{session}}=await db.auth.getSession();
+    const r=await fetch(TRELLO_URL,{headers:{Authorization:`Bearer ${session?.access_token}`}});
     if(!r.ok) throw new Error(r.status);
     const board=await r.json();
     trelloLists=board.lists; trelloCards=board.cards;
@@ -1764,7 +1785,8 @@ function cloudConfigured(){
 function initCloud(){
   if(!cloudConfigured()) return false;
   try{
-    db = window.supabase.createClient(CLOUD.url, CLOUD.key);
+    // Not remembered between visits, so the tool asks for sign-in every time.
+    db = window.supabase.createClient(CLOUD.url, CLOUD.key, {auth:{persistSession:false}});
     return true;
   }catch(e){
     console.warn('Cloud sync unavailable:', e);
@@ -1786,46 +1808,43 @@ function keepBackup(data){
   catch(e){ console.warn('Could not keep a backup copy:', e); }
 }
 
-// Pulls the stored document. On a first run the remote row is empty, so the
-// local data is pushed up instead. Local changes the cloud never received are
-// sent up rather than replaced by the older cloud copy.
+// Pulls the stored document. Returns 'loaded', 'empty' when this account can
+// see no data, or 'failed'. An empty answer never writes anything: with the
+// database locked it means "not allowed", not "first run". Local changes the
+// cloud never received are sent up rather than replaced by the older cloud copy.
 async function loadFromCloud(){
-  if(!db) return false;
   try{
     const { data, error } = await db
       .from(CLOUD.table).select('data,updated_at').eq('id', CLOUD.rowId).maybeSingle();
     if(error) throw error;
 
-    if(data && data.data && Array.isArray(data.data.cases)){
-      const local = localStorage.getItem('btstore2');
-      let keepLocal = !!local && !!localStorage.getItem(UNSYNCED);
-      if(keepLocal && !sameTime(data.updated_at, localStorage.getItem(CLOUD_AT))){
-        keepLocal = confirm(
-          'This browser has changes that never reached the cloud, and the cloud copy was also changed somewhere else.\n\n' +
-          'OK: keep the version in this browser.\nCancel: use the cloud version.\n\n' +
-          'A backup of the other version is kept in this browser.');
-        keepBackup(keepLocal ? data.data : JSON.parse(local));
-      }
-      localStorage.setItem(CLOUD_AT, data.updated_at||'');
-      cloudReady = true;
-      cloudConflict = false;
-      if(keepLocal){
-        await pushToCloud();
-      }else{
-        store = data.data;
-        localStorage.setItem('btstore2', JSON.stringify(store));
-        localStorage.removeItem(UNSYNCED);
-      }
-      return true;
+    if(!data || !data.data || !Array.isArray(data.data.cases)) return 'empty';
+    const local = localStorage.getItem('btstore2');
+    let keepLocal = !!local && !!localStorage.getItem(UNSYNCED);
+    if(keepLocal && !sameTime(data.updated_at, localStorage.getItem(CLOUD_AT))){
+      keepLocal = confirm(
+        'This browser has changes that never reached the cloud, and the cloud copy was also changed somewhere else.\n\n' +
+        'OK: keep the version in this browser.\nCancel: use the cloud version.\n\n' +
+        'A backup of the other version is kept in this browser.');
+      keepBackup(keepLocal ? data.data : JSON.parse(local));
     }
-
+    localStorage.setItem(CLOUD_AT, data.updated_at||'');
     cloudReady = true;
-    await pushToCloud();
-    return false;
+    cloudConflict = false;
+    if(keepLocal){
+      // Read again: another tab may have saved while this one waited at sign-in.
+      // It is sent up by retryCloud once the tool is open.
+      store = JSON.parse(local);
+    }else{
+      store = data.data;
+      localStorage.setItem('btstore2', JSON.stringify(store));
+      localStorage.removeItem(UNSYNCED);
+    }
+    return 'loaded';
   }catch(e){
     console.warn('Could not load from cloud:', e);
     cloudReady = false;
-    return false;
+    return 'failed';
   }
 }
 
@@ -1837,7 +1856,7 @@ async function cloudChangedElsewhere(){
 }
 
 async function pushToCloud(){
-  if(!db || !cloudReady || cloudConflict) return;
+  if(!signedInUser || !cloudReady || cloudConflict) return;
   if(pushing){ clearTimeout(saveTimer); saveTimer = setTimeout(pushToCloud, 800); return; }
   pushing = true;
   saveTimer = null;
@@ -1894,7 +1913,7 @@ function refreshAll(){
 
 // Tries again by itself once the connection is back.
 async function retryCloud(){
-  if(!db || cloudConflict || saveTimer || pushing || retrying) return;
+  if(!signedInUser || cloudConflict || saveTimer || pushing || retrying) return;
   retrying = true;
   try{
     if(!cloudReady){
@@ -1903,6 +1922,7 @@ async function retryCloud(){
       if(!cloudReady) return;
       setCloudBadge(localStorage.getItem(UNSYNCED) ? 'error' : 'saved');
       if(JSON.stringify(store)!==before) refreshAll();
+      if(localStorage.getItem(UNSYNCED)) await pushToCloud();
     }else if(localStorage.getItem(UNSYNCED)) await pushToCloud();
   }finally{ retrying = false; }
 }
@@ -1912,7 +1932,7 @@ window.addEventListener('online', retryCloud);
 // Another tab in this browser saved: take its version, so the next save from
 // this tab adds to that work instead of overwriting it.
 window.addEventListener('storage', e => {
-  if(e.key!=='btstore2' || !e.newValue) return;
+  if(!toolStarted || e.key!=='btstore2' || !e.newValue) return;
   store = JSON.parse(e.newValue);
   const note = document.getElementById('execNote').value;
   refreshAll();
@@ -1935,7 +1955,7 @@ function setCloudBadge(state){
 
 // Warn before closing if a debounced save is still pending.
 window.addEventListener('beforeunload', e => {
-  if(saveTimer || pushing || (db && localStorage.getItem(UNSYNCED))){ e.preventDefault(); e.returnValue = ''; }
+  if(saveTimer || pushing || (toolStarted && localStorage.getItem(UNSYNCED))){ e.preventDefault(); e.returnValue = ''; }
 });
 
 // ── NAVIGATION ──
@@ -3346,28 +3366,18 @@ window.addEventListener('resize', () => {
 
 // ── INIT ──
 //
-// Cloud data is loaded before the first render, so the tool shows what is in
-// the database rather than briefly showing stale local data and then swapping.
-// If the database is unreachable the local copy is used and the tool still
-// works — the header just says "Offline".
-(async function bootstrap(){
-  if(initCloud()){
-    setCloudBadge('saving');
-    await loadFromCloud();
-    setCloudBadge(cloudReady ? 'saved' : 'error');
-  }else{
-    setCloudBadge('local');
-  }
-
+// Sign-in comes first. Cloud data is then loaded before the first render, so
+// the tool never flashes old local data. Once open, it keeps working if the
+// connection drops, and the header says "Offline".
+function openTool(){
   linkOrphanCases();
-  // Another page may have been opened while the data was loading.
-  if(document.getElementById('page-dashboard').classList.contains('active')) goTo('dashboard',document.getElementById('nav-dashboard'));
-  else refreshAll();
+  goTo('dashboard',document.getElementById('nav-dashboard'));
   applyBackground();
   initTrello();
   runDueRules();
   setInterval(runDueRules,600000);
-})();
+}
+startSignIn();
 </script>
 <script>
 /* Saves the "no internet" page in the browser. See sw.js. */

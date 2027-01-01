@@ -1,0 +1,13 @@
+/* Sign-in: covers everything, and the page behind is not drawn at all.
+   !important so the print styles for reports cannot bring it back. */
+.gate { display: none; position: fixed; inset: 0; z-index: 900; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; background: linear-gradient(160deg, #f0fdf4, #dcfce7); }
+body.signed-out .gate { display: flex; }
+body.signed-out :is(.sidebar, .main, .overlay, .nav-overlay, .toast-wrap) { display: none !important; }
+.gate form { width: 100%; max-width: 370px; margin: auto; background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 28px; box-shadow: var(--shadow-md); }
+.gate h1 { font-size: 20px; margin-bottom: 4px; }
+.gate p { font-size: 13px; color: var(--text-mid); margin-bottom: 18px; }
+.gate #gateMsg { color: #b91c1c; margin: 0 0 12px; }
+.gate #gateMsg:empty { display: none; }
+.gate .btn { width: 100%; justify-content: center; padding: 11px; font-size: 13px; }
+.gate a { display: block; text-align: center; margin-top: 16px; font-size: 12px; color: var(--text-mid); }
+@media (max-width: 720px) { .gate .fi { font-size: 16px; } }
