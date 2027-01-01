@@ -389,6 +389,30 @@
             </div>
         </div>
 
+        <!-- Pharmacy Inventory System: the demo is a static copy with sample data, because the real app is a Java desktop program that needs MySQL -->
+        <div class="col-md-4 mb-3">
+            <div class="card project-card">
+                <img src="Projects/images/PharmacyInventory.png" class="project-image" style="object-position: center top;" alt="Pharmacy Inventory System">
+                <div class="card-body">
+                    <div class="title-with-info">
+                        <h5 class="card-title">Pharmacy Inventory System</h5>
+                        <button type="button" class="info-btn" data-bs-toggle="modal" data-bs-target="#pharmacyInfo" aria-label="About Pharmacy Inventory System" title="About this project">
+                            <i class="fas fa-circle-info" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <p class="card-text">
+                        A Java desktop app built for my degree, where a pharmacy manages its stock, sells at the till and sees what is running low or expiring soon.
+                    </p>
+                    <p class="text-muted small"><i class="fas fa-tools"></i> Java | Swing | JDBC | MySQL | Maven</p>
+                    <div class="d-flex gap-2">
+                        <a href="Projects/Pharmacy_Inventory_Management_System/index.html" target="_blank" class="btn btn-sm btn-primary">
+                            <i class="fas fa-external-link-alt"></i> Demo
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>
 
@@ -638,6 +662,44 @@
                     <p>I built it as a university assignment, using C#, ASP.NET Core and SQL Server.</p>
 
                     <p class="mt-3">The demo uses sample data, because the full app needs .NET and SQL Server.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pharmacy Inventory System information pop-up -->
+    <div class="modal fade info-modal" id="pharmacyInfo" tabindex="-1" aria-labelledby="pharmacyInfoTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="pharmacyInfoTitle">About Pharmacy Inventory System</h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h3>What it is</h3>
+                    <p>A desktop program for a pharmacy. Admins look after the medicines, suppliers and staff accounts. Cashiers check stock, sell medicines and give a receipt.</p>
+
+                    <h3>What it solves</h3>
+                    <ul>
+                        <li><strong>Running out of stock.</strong> A report lists every medicine that has dropped to its reorder level, so it can be ordered in time.</li>
+                        <li><strong>Medicine going to waste.</strong> Another report shows what expires in the next 30 days, and how many days are left.</li>
+                        <li><strong>Stock counts that are out of date.</strong> Each sale takes the items off the stock count automatically.</li>
+                    </ul>
+
+                    <h3>What makes it different</h3>
+                    <ul>
+                        <li><strong>You cannot oversell.</strong> The till counts what is already in the cart, and stops a cashier from adding more than there is in stock.</li>
+                        <li><strong>Each person sees only their own screens.</strong> Cashiers can look up medicines, but only admins can change them.</li>
+                        <li><strong>It is hard to lock yourself out.</strong> An admin cannot delete their own account while they are logged in.</li>
+                    </ul>
+
+                    <h3>Why I built it</h3>
+                    <p>I built it as a university assignment, using Java and MySQL.</p>
+
+                    <p class="mt-3">The demo is a browser copy with sample data, because the full app is a desktop program that needs Java and MySQL. HealthFirst, the pharmacy in the app, is made up.</p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>

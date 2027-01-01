@@ -1,0 +1,79 @@
+/* Drawn to look like the real Java Swing windows. */
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #33506b; color: #222; font: 14px/1.4 Arial, Helvetica, sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+.demo-strip { background: #222; color: #fff; padding: 8px 12px; text-align: center; }
+.demo-strip button { background: none; border: 0; color: #fff; text-decoration: underline; padding: 4px; cursor: pointer; }
+main { display: flex; justify-content: center; padding: 24px 12px; }
+
+.window { width: 100%; max-width: 1060px; background: #eee; border-radius: 8px; box-shadow: 0 12px 36px rgba(0, 0, 0, .45); overflow: hidden; }
+.window.login { max-width: 420px; }
+.titlebar { margin: 0; padding: 9px 12px; background: #f3f3fa; font-size: 14px; font-weight: 400; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 12px; }
+
+.btn { min-height: 32px; padding: 4px 14px; border: 1px solid #7a8a99; background: linear-gradient(#fff, #dde8f3 45%, #b8cfe5); font-weight: 700; cursor: pointer; }
+.btn:hover { border-color: #33506b; }
+.btn:active { background: #b8cfe5; }
+:focus-visible { outline: 2px solid #1d5fa8; outline-offset: 1px; }
+.demo-strip :focus-visible { outline-color: #fff; }
+.buttons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 0 0; }
+input, select { min-height: 30px; min-width: 0; padding: 3px 6px; border: 1px solid #7a8a99; background: #fff; }
+
+/* Login */
+.login form { padding: 16px 32px 26px; }
+.login img { display: block; width: 140px; height: auto; margin: 0 auto 8px; }
+.login h1 { margin: 0; text-align: center; font-size: 19px; }
+.login .sub { margin: 0 0 16px; text-align: center; font-size: 12px; color: #5c5c5c; }
+.row { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 8px; align-items: center; margin-bottom: 12px; font-weight: 700; }
+.row input, .row select { width: 100%; font-weight: 400; }
+.pw { display: flex; }
+.pw input { flex: 1; }
+.login .wide { width: 100%; margin-top: 8px; }
+.accounts { margin-top: 18px; padding-top: 14px; border-top: 1px solid #c3c3c3; text-align: center; font-size: 13px; }
+.accounts p { margin: 0 0 8px; }
+.accounts .btn { font-weight: 400; margin: 2px; }
+
+/* Tabs */
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 0 6px; border-bottom: 3px solid #b8cfe5; }
+.tabs button { min-height: 32px; padding: 4px 14px; border: 1px solid #7a8a99; border-bottom: 0; background: #eee; font-weight: 700; cursor: pointer; }
+.tabs button[aria-selected=true] { background: #b8cfe5; }
+.panel { padding: 10px 12px 12px; }
+
+/* Tables */
+.scroll { height: 400px; overflow: auto; border: 1px solid #7a8a99; background: #eee; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th { position: sticky; top: 0; background: #eee; border: 1px solid #7a8a99; padding: 4px 8px; font-weight: 400; white-space: nowrap; }
+td { border: 1px solid #7a8a99; padding: 4px 8px; }
+tr[tabindex] { cursor: pointer; }
+tr[aria-selected=true] td { background: #b8cfe5; }
+tr:focus-visible { outline-offset: -2px; }
+td.empty { padding: 16px; text-align: center; color: #555; }
+
+/* Cashier screen */
+.pos { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; padding: 4px 12px 12px; }
+fieldset { min-width: 0; margin: 0; padding: 6px 10px 10px; border: 1px solid #9aa7b3; }
+legend { font-weight: 700; padding: 0 4px; }
+.search { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; font-weight: 700; }
+.search input { flex: 1; font-weight: 400; }
+.total { margin: 10px 0 0; font-size: 17px; font-weight: 700; }
+.qty { width: 70px; }
+
+/* Pop-ups */
+dialog { width: min(420px, calc(100vw - 24px)); padding: 0; border: 1px solid #7a8a99; border-radius: 8px; background: #eee; color: #222; box-shadow: 0 12px 36px rgba(0, 0, 0, .45); }
+dialog::backdrop { background: rgba(0, 0, 0, .35); }
+dialog .body { padding: 16px; }
+dialog .row { grid-template-columns: 150px minmax(0, 1fr); }
+dialog p { margin: 0; white-space: pre-line; }
+dialog .buttons { justify-content: center; padding-top: 14px; }
+pre { margin: 0; padding: 10px; height: 380px; overflow: auto; background: #fff; border: 1px solid #7a8a99; font: 13px/1.4 "Courier New", monospace; }
+
+@media (max-width: 760px) {
+    main { padding: 12px 8px; }
+    .pos { grid-template-columns: minmax(0, 1fr); }
+    .pos .scroll { height: 230px; }
+    .login form { padding: 16px 18px 22px; }
+    .btn, .tabs button, input, select { min-height: 40px; }
+    input, select { font-size: 16px; }
+    dialog .row { grid-template-columns: 120px minmax(0, 1fr); }
+    pre { font-size: 11px; }
+}
