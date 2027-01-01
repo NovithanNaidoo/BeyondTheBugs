@@ -601,9 +601,9 @@
   @keyframes tin { from{transform:translateX(14px);opacity:0} to{transform:translateX(0);opacity:1} }
   .td { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
-  /* TRELLO badge */
-  .trello-badge { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-mid); padding: 5px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; }
-  .trello-dot { width: 7px; height: 7px; border-radius: 50%; }
+  /* Cloud sync badge */
+  .sync-badge { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-mid); padding: 5px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; }
 
   ::-webkit-scrollbar { width: 5px; height: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
@@ -703,7 +703,7 @@
     .content { padding: 11px; }
     .hero h1 { font-size: 18px; }
     .btn { padding: 8px 12px; font-size: 12px; }
-    .trello-badge { font-size: 10px; padding: 4px 8px; }
+    .sync-badge { font-size: 10px; padding: 4px 8px; }
   }
 
   /* Anyone on a touch screen gets larger tap targets */
@@ -782,9 +782,6 @@
       <div class="nav-item" onclick="openTrash()">
         <i class="fas fa-trash"></i> Trash
       </div>
-      <div class="nav-item" id="nav-trello" onclick="goTo('trello',this)">
-        <i class="fas fa-sync"></i> Trello Sync
-      </div>
       <div class="nav-item" role="button" tabindex="0" onclick="signOutNow()" onkeydown="if(event.key==='Enter')signOutNow()">
         <i class="fas fa-sign-out-alt"></i> Sign out
       </div>
@@ -810,8 +807,8 @@
       <i class="fas fa-th-large" style="color:var(--green);font-size:14px"></i> Dashboard
     </div>
     <div class="topbar-right">
-      <div class="trello-badge" id="cloudBadge" title="Cloud sync status">
-        <div class="trello-dot" style="background:var(--yellow)"></div>
+      <div class="sync-badge" id="cloudBadge" title="Cloud sync status">
+        <div class="sync-dot" style="background:var(--yellow)"></div>
         Connecting...
       </div>
       <div class="search-wrap">
@@ -1187,14 +1184,6 @@
       </div>
     </div>
 
-    <!-- TRELLO -->
-    <div class="page" id="page-trello">
-      <div class="section">
-        <div class="section-hd"><div class="section-title"><i class="fas fa-sync" style="color:var(--green)"></i> Trello Sync</div></div>
-        <div style="padding:24px" id="trelloContent"></div>
-      </div>
-    </div>
-
   </div>
 </main>
 
@@ -1539,45 +1528,6 @@
   window.addEventListener('resize',resize);
   setInterval(draw,45);
 })();
-
-// ── TRELLO CONFIG ──
-// The key and token live on Netlify. This address runs
-// netlify/functions/trello-board.mjs, which returns only the board's names.
-const TRELLO_URL='/api/trello-board';
-
-let trelloLists=[], trelloCards=[], trelloConnected=false;
-
-async function initTrello(){
-  try{
-    const {data:{session}}=await db.auth.getSession();
-    const r=await fetch(TRELLO_URL,{headers:{Authorization:`Bearer ${session?.access_token}`}});
-    if(!r.ok) throw new Error(r.status);
-    const board=await r.json();
-    trelloLists=board.lists; trelloCards=board.cards;
-    trelloConnected=true;
-    renderTrelloPage();
-    toast('Trello connected ✓','#16a34a');
-  }catch{
-    trelloConnected=false;
-  }
-}
-
-function renderTrelloPage(){
-  const el=document.getElementById('trelloContent');
-  if(!trelloConnected){el.innerHTML=`<div class="empty"><i class="fas fa-sync"></i><h3>Not Connected</h3><p>Trello could not be reached. Check your internet connection, and that the Trello key and token are set on Netlify.</p><button class="btn btn-green" style="margin-top:14px" onclick="initTrello()">Retry</button></div>`;return;}
-  el.innerHTML=`
-    <p style="color:var(--text-mid);font-size:13px;margin-bottom:20px">Synced with Trello board. ${trelloCards.length} cards across ${trelloLists.length} lists.</p>
-    <div style="display:flex;flex-direction:column;gap:10px">
-      ${trelloLists.map(l=>{
-        const lc=trelloCards.filter(c=>c.idList===l.id);
-        return `<div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px">
-          <div style="font-weight:600;font-size:13px;margin-bottom:8px">${esc(l.name)} <span style="color:var(--text-light);font-weight:400">(${lc.length} cards)</span></div>
-          ${lc.map(c=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;color:var(--text-mid)">${esc(c.name)}</div>`).join('')}
-          ${lc.length===0?`<div style="font-size:12px;color:var(--text-light)">No cards</div>`:''}
-        </div>`;
-      }).join('')}
-    </div>`;
-}
 
 // ── LOCAL DATA ──
 let store = JSON.parse(localStorage.getItem('btstore2')||'null')||{
@@ -1950,7 +1900,7 @@ function setCloudBadge(state){
     local:  ['var(--text-light)', 'Local only']
   };
   const [colour, label] = map[state] || map.local;
-  el.innerHTML = `<div class="trello-dot" style="background:${colour}"></div>${label}`;
+  el.innerHTML = `<div class="sync-dot" style="background:${colour}"></div>${label}`;
 }
 
 // Warn before closing if a debounced save is still pending.
@@ -1972,7 +1922,6 @@ const PAGE_META={
   defects:{icon:'fa-bug',label:'Defects'},
   boards:{icon:'fa-columns',label:'Boards'},
   bugsheet:{icon:'fa-table',label:'Bug Sheet'},
-  trello:{icon:'fa-sync',label:'Trello Sync'},
 };
 
 // ── MOBILE NAVIGATION ──
@@ -1994,7 +1943,7 @@ function closeNav(){
 }
 
 function renderPage(page){
-  const renders={dashboard:renderDash,projects:renderProjects,testcases:renderCases,testruns:renderRuns,defects:renderDefects,boards:renderBoards,bugsheet:renderBugSheet,trello:renderTrelloPage,suites:renderSuites,requirements:renderRequirements,report:renderReport,trends:renderTrends,guide:renderGuide};
+  const renders={dashboard:renderDash,projects:renderProjects,testcases:renderCases,testruns:renderRuns,defects:renderDefects,boards:renderBoards,bugsheet:renderBugSheet,suites:renderSuites,requirements:renderRequirements,report:renderReport,trends:renderTrends,guide:renderGuide};
   renders[page]?.();
 }
 
@@ -3373,7 +3322,6 @@ function openTool(){
   linkOrphanCases();
   goTo('dashboard',document.getElementById('nav-dashboard'));
   applyBackground();
-  initTrello();
   runDueRules();
   setInterval(runDueRules,600000);
 }
